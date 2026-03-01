@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Update Profile - TPO Cell ERP System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .sidebar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+            position: fixed;
+            width: 250px;
+            left: 0;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+
+        .sidebar-item {
+            padding: 12px 20px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            display: block;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-item:hover,
+        .sidebar-item.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-left-color: white;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+        }
+
+        .profile-header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .form-section {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .section-title {
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            color: #667eea;
+        }
+
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+
+        .btn-save {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 10px 25px;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: transform 0.2s ease;
+        }
+
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .cv-upload {
+            border: 2px dashed #667eea;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            background: rgba(102, 126, 234, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .cv-upload:hover {
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .progress-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+
+        .progress-step {
+            flex: 1;
+            text-align: center;
+            position: relative;
+        }
+
+        .progress-step::after {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            width: 100%;
+            height: 2px;
+            background: #e9ecef;
+            z-index: -1;
+        }
+
+        .progress-step:last-child::after {
+            display: none;
+        }
+
+        .progress-step.active::after {
+            background: #667eea;
+        }
+
+        .progress-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 5px;
+            font-size: 0.8rem;
+        }
+
+        .progress-step.active .progress-icon {
+            background: #667eea;
+            color: white;
+        }
+
+        .alert {
+            border-radius: 10px;
+            border: none;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h4><i class="fas fa-graduation-cap me-2"></i>TPO Cell ERP</h4>
+            <small>Student Portal</small>
+        </div>
+        <div class="sidebar-menu">
+            <a href="dashboard.html" class="sidebar-item">
+                <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+            </a>
+            <a href="#" class="sidebar-item active">
+                <i class="fas fa-user me-2"></i>My Profile
+            </a>
+            <a href="dashboard.html" class="sidebar-item">
+                <i class="fas fa-building me-2"></i>Scheduled Companies
+            </a>
+            <a href="dashboard.html" class="sidebar-item">
+                <i class="fas fa-file-alt me-2"></i>My Applications
+            </a>
+            <a href="dashboard.html" class="sidebar-item">
+                <i class="fas fa-bell me-2"></i>Notices
+            </a>
+            <a href="dashboard.html" class="sidebar-item">
+                <i class="fas fa-trophy me-2"></i>Placement Status
+            </a>
+            <a href="change-password.html" class="sidebar-item">
+                <i class="fas fa-key me-2"></i>Change Password
+            </a>
+            <a href="#" class="sidebar-item" onclick="logout()">
+                <i class="fas fa-sign-out-alt me-2"></i>Logout
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Profile Header -->
+        <div class="profile-header">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h2>Update Profile</h2>
+                    <p class="text-muted mb-0">Complete your profile to apply for companies</p>
+                </div>
+                <div class="col-md-6 text-end">
+                    <div class="progress-indicator">
+                        <div class="progress-step active" id="step1">
+                            <div class="progress-icon"><i class="fas fa-user"></i></div>
+                            <small>Personal</small>
+                        </div>
+                        <div class="progress-step" id="step2">
+                            <div class="progress-icon"><i class="fas fa-graduation-cap"></i></div>
+                            <small>Academic</small>
+                        </div>
+                        <div class="progress-step" id="step3">
+                            <div class="progress-icon"><i class="fas fa-cog"></i></div>
+                            <small>Skills</small>
+                        </div>
+                        <div class="progress-step" id="step4">
+                            <div class="progress-icon"><i class="fas fa-map-marker-alt"></i></div>
+                            <small>Address</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="alert-container"></div>
+
+        <!-- Profile Update Form -->
+        <form id="profileForm" onsubmit="handleProfileUpdate(event)">
+            <!-- Personal Information Section -->
+            <div class="form-section">
+                <h5 class="section-title"><i class="fas fa-user me-2"></i>Personal Information</h5>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control" id="first_name" placeholder="First Name" required>
+                            <label for="first_name">First Name *</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control" id="last_name" placeholder="Last Name" required>
+                            <label for="last_name">Last Name *</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email Address *</label>
+                            <div class="input-group">
+                                <input type="email" class="form-control" id="email" placeholder="Email" readonly>
+                                <button class="btn btn-outline-primary" type="button" id="verifyEmailBtn"
+                                    onclick="sendOTP()" style="display: none;">
+                                    <i class="fas fa-check-circle me-1"></i>Verify
+                                </button>
+                                <span class="input-group-text text-success" id="verifiedBadge" style="display: none;">
+                                    <i class="fas fa-check-double me-1"></i>Verified
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="col-md-6">
+                        <div class="form-floating mb-3">
+                            <input type="tel" class="form-control" id="phone" placeholder="Phone Number">
+                            <label for="phone">Phone Number</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-floating mb-3">
+                            <select class="form-select" id="gender">
+                                <option value="">Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                            <label for="gender">Gender</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-floating mb-3">
+                            <input type="date" class="form-control" id="date_of_birth" placeholder="Date of Birth">
+                            <label for="date_of_birth">Date of Birth</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Academic Information Section -->
+            <div class="form-section">
+                <h5 class="section-title"><i class="fas fa-graduation-cap me-2"></i>Academic Information</h5>
+
+                <h6 class="text-primary mb-3">SSC Details</h6>
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-floating mb-3">
+                            <input type="number" step="0.01" class="form-control" id="ssc_percentage"
+                                placeholder="SSC %" min="0" max="100">
+                            <label for="ssc_percentage">SSC Percentage</label>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control" id="ssc_year" placeholder="Year" maxlength="4">
+                            <label for="ssc_year">Passing Year</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control" id="ssc_board" placeholder="Board">
+                            <label for="ssc_board">Board</label>
+                        </div>
+                    </div>
+                </div>
+
+                <h6 class="text-primary mb-3 mt-4">HSC Details</h6>
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-floating mb-3">
+                            <input type="number" step="0.01" class="form-control" id="hsc_percentage"
+                                placeholder="HSC %" min="0" max="100">
+                            <label for="hsc_percentage">HSC Percentage</label>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control" id="hsc_year" placeholder="Year" maxlength="4">
+                            <label for="hsc_year">Passing Year</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control" id="hsc_board" placeholder="Board">
+                            <label for="hsc_board">Board</label>
+                        </div>
+                    </div>
+                </div>
+
+                <h6 class="text-primary mb-3 mt-4">Graduation Details</h6>
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-floating mb-3">
+                            <input type="number" step="0.01" class="form-control" id="graduation_cgpa"
+                                placeholder="CGPA" min="0" max="10">
+                            <label for="graduation_cgpa">CGPA</label>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control" id="graduation_year" placeholder="Year"
+                                maxlength="4">
+                            <label for="graduation_year">Passing Year</label>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control" id="graduation_degree" placeholder="Degree Name">
+                            <label for="graduation_degree">Degree Name</label>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control" id="graduation_course" placeholder="Course Name">
+                            <label for="graduation_course">Course Name</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control" id="graduation_branch" placeholder="Branch">
+                            <label for="graduation_branch">Branch/Specialization</label>
+                        </div>
+                    </div>
+                </div>
+
+                <h6 class="text-primary mb-3 mt-4">Postgraduation Details (M.Sc. CA)</h6>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-floating mb-3">
+                            <input type="number" step="0.01" class="form-control" id="pg_semester1_cgpa"
+                                placeholder="Sem 1 CGPA" min="0" max="10">
+                            <label for="pg_semester1_cgpa">Semester 1 CGPA</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-floating mb-3">
+                            <input type="number" step="0.01" class="form-control" id="pg_semester2_cgpa"
+                                placeholder="Sem 2 CGPA" min="0" max="10">
+                            <label for="pg_semester2_cgpa">Semester 2 CGPA</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-floating mb-3">
+                            <input type="number" class="form-control" id="pg_backlogs" placeholder="PG Backlogs"
+                                min="0">
+                            <label for="pg_backlogs">PG Backlogs</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control" id="pg_degree" placeholder="Degree Name">
+                            <label for="pg_degree">Degree Name</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control" id="pg_course" placeholder="Course Name">
+                            <label for="pg_course">Course Name</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Skills & Projects Section -->
+            <div class="form-section">
+                <h5 class="section-title"><i class="fas fa-cog me-2"></i>Skills & Projects</h5>
+                <div class="mb-3">
+                    <label for="skills" class="form-label">Skills</label>
+                    <textarea class="form-control" id="skills" rows="3"
+                        placeholder="List your technical skills, programming languages, etc."></textarea>
+                </div>
+                <div class="mb-3">
+                    <label for="strengths" class="form-label">Strengths</label>
+                    <textarea class="form-control" id="strengths" rows="2"
+                        placeholder="Describe your key strengths"></textarea>
+                </div>
+                <div class="mb-3">
+                    <label for="weaknesses" class="form-label">Areas for Improvement</label>
+                    <textarea class="form-control" id="weaknesses" rows="2"
+                        placeholder="Describe areas you want to improve"></textarea>
+                </div>
+                <div class="mb-3">
+                    <label for="projects" class="form-label">Projects</label>
+                    <textarea class="form-control" id="projects" rows="4"
+                        placeholder="Describe your academic or personal projects"></textarea>
+                </div>
+            </div>
+
+            <!-- Address Information Section -->
+            <div class="form-section">
+                <h5 class="section-title"><i class="fas fa-map-marker-alt me-2"></i>Address Information</h5>
+                <div class="mb-3">
+                    <label for="address_line1" class="form-label">Address Line 1</label>
+                    <input type="text" class="form-control" id="address_line1" placeholder="Street address">
+                </div>
+                <div class="mb-3">
+                    <label for="address_line2" class="form-label">Address Line 2</label>
+                    <input type="text" class="form-control" id="address_line2" placeholder="Apartment, suite, etc.">
+                </div>
+                <div class="row">
+                    <div class="col-md-4">
+                        <label for="city" class="form-label">City</label>
+                        <input type="text" class="form-control" id="city" placeholder="City">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="state" class="form-label">State</label>
+                        <input type="text" class="form-control" id="state" placeholder="State">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="pincode" class="form-label">Pincode</label>
+                        <input type="text" class="form-control" id="pincode" placeholder="Pincode" maxlength="6">
+                    </div>
+                </div>
+            </div>
+
+            <!-- CV Upload Section -->
+            <div class="form-section">
+                <h5 class="section-title"><i class="fas fa-file-upload me-2"></i>Resume/CV Upload</h5>
+                <div class="cv-upload">
+                    <input type="file" id="cv" accept=".pdf,.doc,.docx" style="display: none;"
+                        onchange="handleCVSelect(event)">
+                    <div id="cvPreview">
+                        <i class="fas fa-cloud-upload-alt fa-3x text-primary mb-3"></i>
+                        <h5>Upload Your Resume</h5>
+                        <p class="text-muted">Click to browse or drag and drop</p>
+                        <p class="text-muted small">Supported formats: PDF, DOC, DOCX (Max size: 5MB)</p>
+                        <button type="button" class="btn btn-outline-primary"
+                            onclick="document.getElementById('cv').click()">
+                            <i class="fas fa-folder-open me-2"></i>Choose File
+                        </button>
+                    </div>
+                </div>
+                <input type="hidden" id="existing_cv" value="">
+            </div>
+
+            <!-- Save Button -->
+            <div class="text-center">
+                <button type="submit" class="btn btn-primary btn-save btn-lg">
+                    <span class="button-text"><i class="fas fa-save me-2"></i>Save Profile</span>
+                    <span class="loading-spinner" style="display: none;">
+                        <span class="spinner-border spinner-border-sm me-2"></span>Saving...
+                    </span>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- OTP Verification Modal -->
+    <div class="modal fade" id="otpModal" tabindex="-1" aria-labelledby="otpModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-sm">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="otpModalLabel">Email Verification</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <p>Enter the 6-digit OTP sent to your email.</p>
+                    <div class="form-floating mb-3">
+                        <input type="text" class="form-control text-center fs-4 fw-bold" id="otpInput"
+                            placeholder="000000" maxlength="6" style="letter-spacing: 5px;">
+                        <label for="otpInput">OTP Code</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="verifyOTP()">Verify OTP</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        let studentData = null;
+
+        // Load student data on page load
+        window.addEventListener('load', async () => {
+            // First check if user is authenticated and is student
+            try {
+                const authResponse = await fetch('/api/student/profile');
+                if (!authResponse.ok) {
+                    window.location.href = '/login.html';
+                    return;
+                }
+
+                // If authenticated, proceed to load data
+                await loadStudentData();
+                populateForm();
+                updateProgressIndicator();
+                checkVerificationStatus();
+            } catch (error) {
+                console.error('Authentication check failed:', error);
+                window.location.href = '/login.html';
+            }
+        });
+
+        function checkVerificationStatus() {
+            if (!studentData) return;
+
+            const verifyBtn = document.getElementById('verifyEmailBtn');
+            const verifiedBadge = document.getElementById('verifiedBadge');
+
+            if (studentData.email_verified) {
+                verifyBtn.style.display = 'none';
+                verifiedBadge.style.display = 'flex';
+            } else {
+                verifyBtn.style.display = 'block';
+                verifiedBadge.style.display = 'none';
+            }
+        }
+
+        async function sendOTP() {
+            const emailInput = document.getElementById('email');
+            const email = emailInput.value.trim();
+
+            if (!email) {
+                showAlert('Please enter an email address first', 'danger');
+                return;
+            }
+
+            const btn = document.getElementById('verifyEmailBtn');
+            const originalText = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Sending...';
+
+            try {
+                const response = await fetch('/api/student/send-otp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email })
+                });
+                const data = await response.json();
+
+                if (response.ok) {
+                    if (data.alreadyVerified) {
+                        showAlert(data.message, 'success');
+                        studentData.email_verified = 1;
+                        checkVerificationStatus();
+                        return;
+                    }
+                    showAlert(data.message, 'success');
+                    const otpModal = new bootstrap.Modal(document.getElementById('otpModal'));
+                    otpModal.show();
+                } else {
+                    // Handle SMTP not configured error specifically
+                    if (data.debugOtp) {
+                        showAlert(`[DEBUG MODE] ${data.message}. Use OTP: <strong>${data.debugOtp}</strong>`, 'info');
+                        const otpModal = new bootstrap.Modal(document.getElementById('otpModal'));
+                        otpModal.show();
+                    } else {
+                        showAlert(data.message || 'Failed to send OTP', 'danger');
+                    }
+                }
+            } catch (error) {
+                showAlert('Network error occurred', 'danger');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            }
+        }
+
+        async function verifyOTP() {
+            const otpInput = document.getElementById('otpInput');
+            const otp = otpInput.value.trim();
+
+            if (!otp || otp.length !== 6) {
+                alert('Please enter a valid 6-digit OTP');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/student/verify-otp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ otp })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showAlert('Email verified successfully!', 'success');
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('otpModal'));
+                    modal.hide();
+
+                    // Update UI status
+                    studentData.email_verified = 1;
+                    checkVerificationStatus();
+                } else {
+                    showAlert(data.message || 'Invalid OTP', 'danger');
+                }
+            } catch (error) {
+                showAlert('Error verifying OTP', 'danger');
+            }
+        }
+
+        async function loadStudentData() {
+            try {
+                const response = await fetch('/api/student/profile');
+
+                if (response.ok) {
+                    studentData = await response.json();
+                } else {
+                    showAlert('Failed to load student data', 'danger');
+                }
+            } catch (error) {
+                console.error('Error loading student data:', error);
+                showAlert('Error loading student data', 'danger');
+            }
+        }
+
+        function populateForm() {
+            if (!studentData) {
+                return;
+            }
+
+            // Personal Information
+            const firstNameField = document.getElementById('first_name');
+            const lastNameField = document.getElementById('last_name');
+            const emailField = document.getElementById('email');
+            const phoneField = document.getElementById('phone');
+            const genderField = document.getElementById('gender');
+            const birthDateField = document.getElementById('date_of_birth');
+
+            if (firstNameField) firstNameField.value = studentData.first_name || '';
+            if (lastNameField) lastNameField.value = studentData.last_name || '';
+            if (emailField) emailField.value = studentData.email || '';
+            if (phoneField) phoneField.value = studentData.phone || '';
+            if (genderField) genderField.value = studentData.gender || '';
+            if (birthDateField) {
+                // Convert ISO timestamp to yyyy-MM-dd format for HTML input
+                let formattedDate = '';
+                if (studentData.date_of_birth) {
+                    try {
+                        const date = new Date(studentData.date_of_birth);
+                        const year = date.getFullYear();
+                        const month = String(date.getMonth() + 1).padStart(2, '0');
+                        const day = String(date.getDate()).padStart(2, '0');
+                        formattedDate = `${year}-${month}-${day}`;
+                    } catch (e) {
+                        console.error('Date formatting error:', e);
+                        formattedDate = studentData.date_of_birth.split('T')[0]; // Fallback to YYYY-MM-DD
+                    }
+                }
+                birthDateField.value = formattedDate;
+            }
+
+            // Academic Information
+            const sscPercentage = document.getElementById('ssc_percentage');
+            if (sscPercentage) sscPercentage.value = studentData.ssc_percentage || '';
+
+            const sscYear = document.getElementById('ssc_year');
+            if (sscYear) sscYear.value = studentData.ssc_year || '';
+
+            const sscBoard = document.getElementById('ssc_board');
+            if (sscBoard) sscBoard.value = studentData.ssc_board || '';
+
+            const hscPercentage = document.getElementById('hsc_percentage');
+            if (hscPercentage) hscPercentage.value = studentData.hsc_percentage || '';
+
+            const hscYear = document.getElementById('hsc_year');
+            if (hscYear) hscYear.value = studentData.hsc_year || '';
+
+            const hscBoard = document.getElementById('hsc_board');
+            if (hscBoard) hscBoard.value = studentData.hsc_board || '';
+
+            const graduationCgpa = document.getElementById('graduation_cgpa');
+            if (graduationCgpa) graduationCgpa.value = studentData.graduation_cgpa || '';
+
+            const graduationYear = document.getElementById('graduation_year');
+            if (graduationYear) graduationYear.value = studentData.graduation_year || '';
+
+            const graduationBranch = document.getElementById('graduation_branch');
+            if (graduationBranch) graduationBranch.value = studentData.graduation_branch || '';
+
+            const graduationDegree = document.getElementById('graduation_degree');
+            if (graduationDegree) graduationDegree.value = studentData.graduation_degree || '';
+
+            const graduationCourse = document.getElementById('graduation_course');
+            if (graduationCourse) graduationCourse.value = studentData.graduation_course || '';
+
+            const pgSem1 = document.getElementById('pg_semester1_cgpa');
+            if (pgSem1) pgSem1.value = studentData.pg_semester1_cgpa || '';
+
+            const pgSem2 = document.getElementById('pg_semester2_cgpa');
+            if (pgSem2) pgSem2.value = studentData.pg_semester2_cgpa || '';
+
+            const pgBacklogs = document.getElementById('pg_backlogs');
+            if (pgBacklogs) pgBacklogs.value = studentData.pg_backlogs || 0;
+
+            const pgDegree = document.getElementById('pg_degree');
+            if (pgDegree) pgDegree.value = studentData.pg_degree || '';
+
+            const pgCourse = document.getElementById('pg_course');
+            if (pgCourse) pgCourse.value = studentData.pg_course || '';
+
+            // Skills & Projects
+            const skills = document.getElementById('skills');
+            if (skills) skills.value = studentData.skills || '';
+
+            const strengths = document.getElementById('strengths');
+            if (strengths) strengths.value = studentData.strengths || '';
+
+            const weaknesses = document.getElementById('weaknesses');
+            if (weaknesses) weaknesses.value = studentData.weaknesses || '';
+
+            const projects = document.getElementById('projects');
+            if (projects) projects.value = studentData.projects || '';
+
+            // Address Information
+            const addressLine1 = document.getElementById('address_line1');
+            if (addressLine1) addressLine1.value = studentData.address_line1 || '';
+
+            const addressLine2 = document.getElementById('address_line2');
+            if (addressLine2) addressLine2.value = studentData.address_line2 || '';
+
+            const city = document.getElementById('city');
+            if (city) city.value = studentData.city || '';
+
+            const state = document.getElementById('state');
+            if (state) state.value = studentData.state || '';
+
+            const pincode = document.getElementById('pincode');
+            if (pincode) pincode.value = studentData.pincode || '';
+
+            // CV
+            const existingCv = document.getElementById('existing_cv');
+            if (existingCv) existingCv.value = studentData.cv_path || '';
+            if (studentData.cv_path) {
+                updateCVPreview(studentData.cv_path);
+            }
+        }
+
+        function updateProgressIndicator() {
+            if (!studentData) return;
+
+            const sections = [
+                { id: 'step1', fields: ['first_name', 'last_name', 'phone', 'gender', 'date_of_birth'] },
+                { id: 'step2', fields: ['ssc_percentage', 'hsc_percentage', 'graduation_cgpa', 'graduation_branch', 'pg_semester1_cgpa', 'pg_semester2_cgpa'] },
+                { id: 'step3', fields: ['skills', 'strengths', 'weaknesses', 'projects'] },
+                { id: 'step4', fields: ['address_line1', 'city', 'state', 'pincode'] }
+            ];
+
+            sections.forEach(section => {
+                const isComplete = section.fields.some(field => {
+                    const value = studentData[field];
+                    return value && value.toString().trim() !== '';
+                });
+
+                if (isComplete) {
+                    document.getElementById(section.id).classList.add('active');
+                }
+            });
+        }
+
+        function handleCVSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                // Check file size (5MB limit)
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('File size must be less than 5MB');
+                    event.target.value = '';
+                    return;
+                }
+
+                // Check file type
+                const allowedTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+                if (!allowedTypes.includes(file.type)) {
+                    alert('Only PDF, DOC, and DOCX files are allowed');
+                    event.target.value = '';
+                    return;
+                }
+
+                updateCVPreview(file.name);
+            }
+        }
+
+        function updateCVPreview(fileName) {
+            const cvPreview = document.getElementById('cvPreview');
+            cvPreview.innerHTML = `
+                <i class="fas fa-file-check fa-3x text-success mb-3"></i>
+                <h5>CV Uploaded</h5>
+                <p class="text-muted">${fileName}</p>
+                <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeCV()">
+                    <i class="fas fa-trash me-2"></i>Remove
+                </button>
+                <button type="button" class="btn btn-outline-primary btn-sm ms-2" onclick="document.getElementById('cv').click()">
+                    <i class="fas fa-exchange-alt me-2"></i>Change
+                </button>
+            `;
+        }
+
+        function removeCV() {
+            document.getElementById('cv').value = '';
+            document.getElementById('existing_cv').value = '';
+            document.getElementById('cvPreview').innerHTML = `
+                <i class="fas fa-cloud-upload-alt fa-3x text-primary mb-3"></i>
+                <h5>Upload Your Resume</h5>
+                <p class="text-muted">Click to browse or drag and drop</p>
+                <p class="text-muted small">Supported formats: PDF, DOC, DOCX (Max size: 5MB)</p>
+                <button type="button" class="btn btn-outline-primary" onclick="document.getElementById('cv').click()">
+                    <i class="fas fa-folder-open me-2"></i>Choose File
+                </button>
+            `;
+        }
+
+        function showAlert(message, type = 'success') {
+            const alertContainer = document.getElementById('alert-container');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type} alert-dismissible fade show`;
+            alert.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'} me-2"></i>
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            alertContainer.appendChild(alert);
+
+            // Auto dismiss after 5 seconds
+            setTimeout(() => {
+                if (alert.parentNode) {
+                    alert.remove();
+                }
+            }, 5000);
+        }
+
+        function setLoading(loading) {
+            const buttonText = document.querySelector('.button-text');
+            const loadingSpinner = document.querySelector('.loading-spinner');
+            const submitButton = document.querySelector('.btn-save');
+
+            if (loading) {
+                buttonText.style.display = 'none';
+                loadingSpinner.style.display = 'inline';
+                submitButton.disabled = true;
+            } else {
+                buttonText.style.display = 'inline';
+                loadingSpinner.style.display = 'none';
+                submitButton.disabled = false;
+            }
+        }
+
+        async function handleProfileUpdate(event) {
+            event.preventDefault();
+            setLoading(true);
+
+            // Step 4: Check email verification before saving profile
+            if (!studentData || !studentData.email_verified) {
+                showAlert('Please verify your email before saving profile.', 'error');
+                setLoading(false);
+                return;
+            }
+
+            const formData = new FormData();
+
+            // Add all form fields
+            const fields = [
+                'first_name', 'last_name', 'email', 'phone', 'gender', 'date_of_birth',
+                'ssc_percentage', 'ssc_year', 'ssc_board',
+                'hsc_percentage', 'hsc_year', 'hsc_board',
+                'graduation_cgpa', 'graduation_year', 'graduation_branch',
+                'graduation_degree', 'graduation_course',
+                'pg_semester1_cgpa', 'pg_semester2_cgpa', 'pg_backlogs',
+                'pg_degree', 'pg_course',
+                'skills', 'strengths', 'weaknesses', 'projects',
+                'address_line1', 'address_line2', 'city', 'state', 'pincode',
+                'existing_cv'
+            ];
+
+            fields.forEach(field => {
+                const element = document.getElementById(field);
+                if (element) {
+                    formData.append(field, element.value);
+                }
+            });
+
+            // Add CV file if selected
+            const cvFile = document.getElementById('cv').files[0];
+            if (cvFile) {
+                formData.append('cv', cvFile);
+            }
+
+            try {
+                const response = await fetch('/api/student/profile', {
+                    method: 'PUT',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showAlert('Profile updated successfully!', 'success');
+                    // Reload student data to update UI
+                    await loadStudentData();
+                    updateProgressIndicator();
+
+                    // Trigger automatic applications for eligible drives
+                    await triggerAutomaticApplications();
+                } else {
+                    if (data.needsVerification) {
+                        showAlert(data.message, 'warning');
+                        document.getElementById('verifyEmailBtn').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        // Add a shake effect to the verify button
+                        const btn = document.getElementById('verifyEmailBtn');
+                        btn.classList.add('btn-danger');
+                        setTimeout(() => btn.classList.remove('btn-danger'), 2000);
+                    } else {
+                        showAlert(data.message || 'Failed to update profile. Please try again.', 'danger');
+                    }
+                }
+            } catch (error) {
+                showAlert('Network error. Please check your connection and try again.');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        async function triggerAutomaticApplications() {
+            try {
+                const response = await fetch('/api/student/auto-apply', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    let message = `Auto-application processed!`;
+                    if (data.applications_created > 0) {
+                        message += `\n- ${data.applications_created} new applications created.`;
+                    }
+                    if (data.ineligible_drives > 0) {
+                        message += `\n- ${data.ineligible_drives} drives skipped (criteria not met).`;
+                    }
+                    if (data.already_applied > 0) {
+                        message += `\n- ${data.already_applied} drives already applied.`;
+                    }
+
+                    showAlert(message, data.applications_created > 0 ? 'success' : 'info');
+                } else {
+                    console.error('Auto-apply failed:', data);
+                    showAlert('Auto-application failed. Please try again.', 'error');
+                }
+            } catch (error) {
+                console.error('Error triggering automatic applications:', error);
+                showAlert('Error triggering automatic applications. Please try again.', 'error');
+            }
+        }
+
+        async function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                try {
+                    await fetch('/api/logout', { method: 'POST' });
+                    window.location.href = '/login.html';
+                } catch (error) {
+                    window.location.href = '/login.html';
+                }
+            }
+        }
+
+        // Form validation
+        document.getElementById('graduation_cgpa').addEventListener('input', function () {
+            if (this.value > 10) this.value = 10;
+            if (this.value < 0) this.value = 0;
+        });
+
+        document.getElementById('pg_semester1_cgpa').addEventListener('input', function () {
+            if (this.value > 10) this.value = 10;
+            if (this.value < 0) this.value = 0;
+        });
+
+        document.getElementById('pg_semester2_cgpa').addEventListener('input', function () {
+            if (this.value > 10) this.value = 10;
+            if (this.value < 0) this.value = 0;
+        });
+
+        document.getElementById('ssc_percentage').addEventListener('input', function () {
+            if (this.value > 100) this.value = 100;
+            if (this.value < 0) this.value = 0;
+        });
+
+        document.getElementById('hsc_percentage').addEventListener('input', function () {
+            if (this.value > 100) this.value = 100;
+            if (this.value < 0) this.value = 0;
+        });
+
+        // Pincode validation
+        document.getElementById('pincode').addEventListener('input', function () {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+
+        // Year validation
+        ['ssc_year', 'hsc_year', 'graduation_year'].forEach(id => {
+            document.getElementById(id).addEventListener('input', function () {
+                this.value = this.value.replace(/[^0-9]/g, '');
+                if (this.value.length > 4) this.value = this.value.slice(0, 4);
+            });
+        });
+    </script>
+</body>
+
+</html>

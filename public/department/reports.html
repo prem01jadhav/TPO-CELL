@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports - TPO Cell ERP System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .sidebar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+            position: fixed;
+            width: 250px;
+            left: 0;
+            top: 0;
+            z-index: 1000;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar.active {
+            transform: translateX(0);
+        }
+
+        .hamburger-menu {
+            display: block;
+            position: fixed;
+            top: 15px;
+            left: 20px;
+            z-index: 1001;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: opacity 0.3s ease;
+        }
+
+        .hamburger-menu.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .sidebar-header {
+            padding: 15px 10px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+        }
+
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+
+        .sidebar-item {
+            padding: 12px 20px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            display: block;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-item:hover,
+        .sidebar-item.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-left-color: white;
+        }
+
+        .main-content {
+            margin-left: 0;
+            padding: 70px 20px 20px 20px;
+            transition: margin-left 0.3s ease;
+        }
+
+        .main-content.sidebar-active {
+            margin-left: 250px;
+        }
+
+        .top-header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .report-section {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-generate {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 10px 25px;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: transform 0.2s ease;
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-export {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            border: none;
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: transform 0.2s ease;
+        }
+
+        .btn-export:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+        }
+
+        .table {
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .stats-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease;
+            border-left: 4px solid #667eea;
+        }
+
+        .stats-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .stats-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .alert {
+            border-radius: 10px;
+            border: none;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-bottom: 20px;
+        }
+
+        .screen-logo {
+            position: fixed;
+            top: 5px;
+            right: 20px;
+            width: 200px;
+            height: 60px;
+            background: white;
+            padding: 8px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+            z-index: 1002;
+        }
+
+        .screen-logo img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- HAMBURGER MENU -->
+    <button class="hamburger-menu" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- College Logo in Screen Corner -->
+    <div class="screen-logo">
+        <img width="200" height="50"
+            src="https://garwarecollege.mespune.in/wp-content/uploads/2024/10/Abasaheb-Garware-College-logo-01.png"
+            alt="MES Abasaheb Garware College, Pune" style="object-fit: contain;">
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <img src="https://garwarecollege.mespune.in/wp-content/uploads/2024/10/Abasaheb-Garware-College-logo-01.png"
+                alt="MES Abasaheb Garware College, Pune"
+                style="width: 95%; height: auto; max-width: 220px; background: white; padding: 10px; border-radius: 8px; box-sizing: border-box;">
+            <button class="sidebar-toggle" onclick="toggleSidebar()"
+                style="position: absolute; top: 5px; right: 5px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; color: white; padding: 8px 12px; border-radius: 5px; cursor: pointer; font-size: 16px; z-index: 1002;">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+        <div class="sidebar-menu">
+            <a href="dashboard.html" class="sidebar-item">
+                <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+            </a>
+            <a href="companies.html" class="sidebar-item">
+                <i class="fas fa-building me-2"></i>Manage Companies
+            </a>
+            <a href="schedule.html" class="sidebar-item">
+                <i class="fas fa-calendar me-2"></i>Schedule Drives
+            </a>
+            <a href="notices.html" class="sidebar-item">
+                <i class="fas fa-bell me-2"></i>Manage Notices
+            </a>
+            <a href="applications.html" class="sidebar-item">
+                <i class="fas fa-file-alt me-2"></i>Student Applications
+            </a>
+            <a href="results.html" class="sidebar-item">
+                <i class="fas fa-clipboard-check me-2"></i>Enter Results
+            </a>
+            <a href="placements.html" class="sidebar-item">
+                <i class="fas fa-trophy me-2"></i>Confirm Placements
+            </a>
+            <a href="reports.html" class="sidebar-item">
+                <i class="fas fa-chart-bar me-2"></i>Reports
+            </a>
+            <a href="../change-password.html" class="sidebar-item">
+                <i class="fas fa-key me-2"></i>Change Password
+            </a>
+            <a href="#" class="sidebar-item" onclick="logout()">
+                <i class="fas fa-sign-out-alt me-2"></i>Logout
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Header -->
+        <div class="top-header">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h2>Reports & Analytics</h2>
+                    <p class="text-muted mb-0">Generate comprehensive placement reports and insights</p>
+                </div>
+                <div class="col-md-6 text-end">
+                    <button class="btn btn-success btn-export" onclick="exportAllReports()">
+                        <i class="fas fa-download me-2"></i>Export All Reports
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="alert-container"></div>
+
+        <!-- Quick Stats -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <div class="stats-number" id="totalPlaced">0</div>
+                    <p class="text-muted mb-0">Total Placed</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <div class="stats-number" id="avgPackage">0</div>
+                    <p class="text-muted mb-0">Avg Package (LPA)</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <div class="stats-number" id="totalCompanies">0</div>
+                    <p class="text-muted mb-0">Companies Visited</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <div class="stats-number" id="placementRate">0%</div>
+                    <p class="text-muted mb-0">Placement Rate</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Report Generation Section -->
+        <div class="report-section">
+            <h4 class="mb-4"><i class="fas fa-chart-line me-2"></i>Generate Reports</h4>
+
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-users fa-3x text-primary mb-3"></i>
+                            <h5 class="card-title">Placed Students Report</h5>
+
+                            <button class="btn btn-primary btn-generate" onclick="generateReport('placed')">
+                                <i class="fas fa-file-alt me-2"></i>Generate Report
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-building fa-3x text-success mb-3"></i>
+                            <h5 class="card-title">Company-wise Report</h5>
+
+                            <button class="btn btn-primary btn-generate" onclick="generateReport('company')">
+                                <i class="fas fa-file-alt me-2"></i>Generate Report
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-database fa-3x text-info mb-3"></i>
+                            <h5 class="card-title">All Students Report</h5>
+
+
+                            <button class="btn btn-primary btn-generate" onclick="generateReport('all_students')">
+                                <i class="fas fa-file-alt me-2"></i>Generate Report
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        -->
+        <!-- Report Display Section -->
+        <div id="reportDisplay" style="display: none;">
+            <div class="report-section">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 id="reportTitle">Report</h4>
+                    <div>
+                        <button class="btn btn-outline-primary btn-sm me-2" onclick="printReport()">
+                            <i class="fas fa-print me-1"></i>Print
+                        </button>
+                        <button class="btn btn-success btn-sm" onclick="exportCurrentReport()">
+                            <i class="fas fa-download me-1"></i>Export
+                        </button>
+                    </div>
+                </div>
+                <div id="reportContent">
+                    <!-- Report content will be displayed here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        let currentReportData = null;
+        let currentReportType = null;
+
+        window.addEventListener('load', () => {
+            loadQuickStats();
+        });
+
+        async function loadQuickStats() {
+            try {
+                const response = await fetch('/api/department/reports?type=summary');
+                if (response.ok) {
+                    const stats = await response.json();
+                    updateQuickStats(stats);
+                } else {
+                    window.location.href = '/login.html';
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+                showAlert('Error loading statistics. Please try again.');
+            }
+        }
+
+        function updateQuickStats(stats) {
+            // Calculate stats from available data or use defaults
+            document.getElementById('totalPlaced').textContent = stats.totalPlaced || 0;
+            document.getElementById('avgPackage').textContent = stats.avgPackage || 0;
+            document.getElementById('totalCompanies').textContent = stats.totalCompanies || 0;
+            document.getElementById('placementRate').textContent = stats.placementRate || '0%';
+        }
+
+        async function generateReport(type) {
+            console.log('=== Generating Report ===');
+            console.log('Report type:', type);
+            console.log('Current user session check...');
+
+            try {
+                const response = await fetch(`/api/department/reports?type=${type}`);
+                console.log('Response status:', response.status);
+                console.log('Response ok:', response.ok);
+
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log('Report data received:', data.length, 'records');
+                    displayReport(type, data);
+                } else if (response.status === 401 || response.status === 403) {
+                    showAlert('Session expired. Please login again.');
+                    setTimeout(() => {
+                        window.location.href = '/login.html';
+                    }, 2000);
+                } else {
+                    console.log('Error response status:', response.status);
+                    const errorData = await response.json().catch(() => ({}));
+                    console.log('Error response data:', errorData);
+                    showAlert(errorData.message || 'Error generating report. Please try again.');
+                }
+            } catch (error) {
+                console.error('Error generating report:', error);
+                showAlert('Network error. Please check your connection and ensure you are logged in.');
+            }
+        }
+
+        function displayReport(type, data) {
+            currentReportData = data;
+            currentReportType = type;
+
+            const reportDisplay = document.getElementById('reportDisplay');
+            const reportContent = document.getElementById('reportContent');
+            const reportTitle = document.getElementById('reportTitle');
+
+            let title = '';
+            let content = '';
+
+            switch (type) {
+                case 'placed':
+                    title = 'Placed Students Report';
+                    content = generatePlacedStudentsTable(data);
+                    break;
+                case 'company':
+                    title = 'Company-wise Report';
+                    content = generateCompanyTable(data);
+                    break;
+
+                case 'all_students':
+                    title = 'All Students Report';
+                    content = generateAllStudentsTable(data);
+                    break;
+            }
+
+            reportTitle.textContent = title;
+            reportContent.innerHTML = content;
+            reportDisplay.style.display = 'block';
+
+            // Scroll to report
+            reportDisplay.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function generateAllStudentsTable(data) {
+            if (data.length === 0) {
+                return '<p class="text-center text-muted">No students found in database.</p>';
+            }
+
+            return `
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                             <tr>
+                                 <th>Roll No</th>
+                                 <th>Name</th>
+                                 <th>Email</th>
+                                 <th>Phone</th>
+                                 <th>SSC %</th>
+                                 <th>SSC Year</th>
+                                 <th>SSC Board</th>
+                                 <th>HSC %</th>
+                                 <th>HSC Year</th>
+                                 <th>HSC Board</th>
+                                 <th>CGPA</th>
+                                 <th>Graduation Year</th>
+                                 <th>Branch</th>
+                                 <th>PG Degree (Course)</th>
+                                 <th>PG S1/S2 CGPA</th>
+                                 <th>Backlogs</th>
+                                 <th>Total Applications</th>
+                                 <th>Placed Company</th>
+                                 <th>Placement Status</th>
+                             </tr>
+                        </thead>
+                        <tbody>
+                            ${data.map(student => `
+                                 <tr>
+                                     <td>${student.roll_no}</td>
+                                     <td>${student.first_name} ${student.last_name}</td>
+                                     <td>${student.email || 'N/A'}</td>
+                                     <td>${student.phone || 'N/A'}</td>
+                                     <td>${student.ssc_percentage || 'N/A'}</td>
+                                     <td>${student.ssc_year || 'N/A'}</td>
+                                     <td>${student.ssc_board || 'N/A'}</td>
+                                     <td>${student.hsc_percentage || 'N/A'}</td>
+                                     <td>${student.hsc_year || 'N/A'}</td>
+                                     <td>${student.hsc_board || 'N/A'}</td>
+                                     <td>${student.graduation_cgpa || 'N/A'}</td>
+                                     <td>${student.graduation_year || 'N/A'}</td>
+                                     <td>${student.graduation_branch || 'N/A'}</td>
+                                     <td>${student.pg_degree ? `${student.pg_degree} (${student.pg_course || ''})` : 'N/A'}</td>
+                                     <td>${student.pg_semester1_cgpa || 'N/A'} / ${student.pg_semester2_cgpa || 'N/A'}</td>
+                                     <td>${student.backlogs || 0}</td>
+                                     <td>${student.total_applications || 0}</td>
+                                     <td>${student.placed_company || 'N/A'}</td>
+                                     <td>
+                                         <span class="badge ${student.is_placed ? 'bg-success' : 'bg-secondary'}">
+                                             ${student.is_placed ? 'Placed' : 'Not Placed'}
+                                         </span>
+                                     </td>
+                                 </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="mt-3">
+                    <strong>Total Students:</strong> ${data.length}
+                    <div class="row mt-2">
+                        <div class="col-md-4">
+                            <small class="text-muted">
+                                <strong>Placed Students:</strong> ${data.filter(s => s.is_placed).length} / ${data.length}
+                            </small>
+                        </div>
+                        <div class="col-md-4">
+                            <small class="text-muted">
+                                <strong>With Backlogs:</strong> ${data.filter(s => s.backlogs > 0).length} / ${data.length}
+                            </small>
+                        </div>
+                        <div class="col-md-4">
+                            <small class="text-muted">
+                                <strong>Average Applications:</strong> ${(data.reduce((sum, s) => sum + (s.total_applications || 0), 0) / data.length).toFixed(1)}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function generatePlacedStudentsTable(data) {
+            if (data.length === 0) {
+                return '<p class="text-center text-muted">No placed students found.</p>';
+            }
+
+            return `
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>Roll No</th>
+                                <th>Name</th>
+                                <th>Company</th>
+                                <th>Package (LPA)</th>
+                                <th>Placement Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${data.map(student => `
+                                <tr>
+                                    <td>${student.roll_no}</td>
+                                    <td>${student.first_name} ${student.last_name}</td>
+                                    <td>${student.placed_company}</td>
+                                    <td>${student.placed_package || 'N/A'}</td>
+                                    <td>${new Date(student.placed_date).toLocaleDateString()}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="mt-3">
+                    <strong>Total Placed Students:</strong> ${data.length}
+                </div>
+            `;
+        }
+
+        function generateCompanyTable(data) {
+            if (data.length === 0) {
+                return '<p class="text-center text-muted">No company data available.</p>';
+            }
+
+            return `
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>Company Name</th>
+                                <th>HR Name</th>
+                                <th>HR Phone</th>
+                                <th>Students Placed</th>
+                                <th>Company Email</th>
+                                <th>Highest Package (LPA)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${data.map(company => `
+                                <tr>
+                                    <td>${company.company_name}</td>
+                                    <td>${company.hr_name || 'N/A'}</td>
+                                    <td>${company.hr_phone || 'N/A'}</td>
+                                    <td>${company.placed_count || 0}</td>
+                                    <td>${company.hr_email || 'N/A'}</td>
+                                    <td>${company.max_package || 'N/A'}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="mt-3">
+                    <strong>Total Companies:</strong> ${data.length}
+                </div>
+            `;
+        }
+
+        /*  
+           function generateRoundTable(data) {
+               if (data.length === 0) {
+                   return '<p class="text-center text-muted">No round-wise data available.</p>';
+               }
+   
+               return `
+                   <div class="table-responsive">
+                       <table class="table table-striped table-hover">
+                           <thead>
+                               <tr>
+                                   <th>Round No</th>
+                                   <th>Students Appeared</th>
+                                   <th>Students Cleared</th>
+                                   <th>Avg Package (LPA)</th>
+                                   <th>Highest Package (LPA)</th>
+                               </tr>
+                           </thead>
+                           <tbody>
+                               ${data.map(round => `
+                                   <tr>
+                                       <td>${round.round_no}</td>
+                                       <td>${round.appeared_count || 0}</td>
+                                       <td>${round.cleared_count || 0}</td>
+                                       <td>${
+       typeof round.avg_package === "number"
+       ? round.avg_package.toFixed(2)
+       : "N/A"
+   }</td>
+                                       <td>${round.max_package || 'N/A'}</td>
+                                   </tr>
+                               `).join('')}
+                           </tbody>
+                       </table>
+                   </div>
+               `;
+           }
+   */
+        function exportCurrentReport() {
+            if (!currentReportData) {
+                showAlert('No report data to export.');
+                return;
+            }
+
+            const csvContent = convertToCSV(currentReportData, currentReportType);
+            downloadCSV(csvContent, `${currentReportType}_report_${new Date().toISOString().split('T')[0]}.csv`);
+        }
+
+        function escapeCSVValue(val) {
+            if (val === null || val === undefined) return '""';
+            let str = String(val);
+            // Escape double quotes by doubling them
+            str = str.replace(/"/g, '""');
+            // Wrap in double quotes
+            return `"${str}"`;
+        }
+
+        function convertToCSV(data, type) {
+            let headers = [];
+            let rows = [];
+
+            switch (type) {
+                case 'placed':
+                    headers = ['Roll No', 'Name', 'Company', 'Package (LPA)', 'Placement Date'];
+                    rows = data.map(student => [
+                        student.roll_no,
+                        `${student.first_name} ${student.last_name}`,
+                        student.placed_company,
+                        student.placed_package || '',
+                        new Date(student.placed_date).toLocaleDateString()
+                    ]);
+                    break;
+                case 'company':
+                    headers = ['Company Name', 'HR Name', 'HR Phone', 'Students Placed', 'Company Email', 'Highest Package (LPA)'];
+                    rows = data.map(company => [
+                        company.company_name,
+                        company.hr_name || '',
+                        company.hr_phone || '',
+                        company.placed_count || 0,
+                        company.hr_email || '',
+                        company.max_package || ''
+                    ]);
+                    break;
+
+                case 'all_students':
+                    headers = ['Roll No', 'Name', 'Email', 'Phone', 'SSC %', 'SSC Year', 'SSC Board', 'HSC %', 'HSC Year', 'HSC Board', 'CGPA', 'Graduation Year', 'Branch', 'PG Degree', 'PG Course', 'PG S1 CGPA', 'PG S2 CGPA', 'Backlogs', 'Total Applications', 'Placed Company', 'Placement Status'];
+                    rows = data.map(student => [
+                        student.roll_no,
+                        `${student.first_name} ${student.last_name}`,
+                        student.email || '',
+                        student.phone || '',
+                        student.ssc_percentage || '',
+                        student.ssc_year || '',
+                        student.ssc_board || '',
+                        student.hsc_percentage || '',
+                        student.hsc_year || '',
+                        student.hsc_board || '',
+                        student.graduation_cgpa || '',
+                        student.graduation_year || '',
+                        student.graduation_branch || '',
+                        student.pg_degree || '',
+                        student.pg_course || '',
+                        student.pg_semester1_cgpa || '',
+                        student.pg_semester2_cgpa || '',
+                        student.backlogs || 0,
+                        student.total_applications || 0,
+                        student.placed_company || '',
+                        student.is_placed ? 'Placed' : 'Not Placed'
+                    ]);
+                    break;
+            }
+
+            const csvHeaders = headers.map(h => escapeCSVValue(h)).join(',');
+            const csvRows = rows.map(row => row.map(cell => escapeCSVValue(cell)).join(','));
+            return [csvHeaders, ...csvRows].join('\n');
+        }
+
+        function downloadCSV(content, filename) {
+            const blob = new Blob([content], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+
+        async function exportAllReports() {
+            if (!confirm('This will generate and download all available reports (Placed, Company, and All Students). Continue?')) {
+                return;
+            }
+
+            const reportTypes = ['placed', 'company', 'all_students'];
+
+            for (const type of reportTypes) {
+                try {
+                    const response = await fetch(`/api/department/reports?type=${type}`);
+                    if (response.ok) {
+                        const data = await response.json();
+                        const csvContent = convertToCSV(data, type);
+                        downloadCSV(csvContent, `${type}_report_${new Date().toISOString().split('T')[0]}.csv`);
+                        // Small delay to ensure browser handles multiple downloads
+                        await new Promise(resolve => setTimeout(resolve, 500));
+                    } else {
+                        console.error(`Failed to fetch ${type} report`);
+                    }
+                } catch (error) {
+                    console.error(`Error exporting ${type} report:`, error);
+                }
+            }
+        }
+
+        function printReport() {
+            if (!currentReportData) {
+                showAlert('No report to print.');
+                return;
+            }
+
+            window.print();
+        }
+
+        function showAlert(message, type = 'success') {
+            const alertContainer = document.getElementById('alert-container');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type} alert-dismissible fade show`;
+            alert.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'} me-2"></i>
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            alertContainer.appendChild(alert);
+
+            setTimeout(() => {
+                if (alert.parentNode) {
+                    alert.remove();
+                }
+            }, 5000);
+        }
+
+        async function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                try {
+                    await fetch('/api/logout', { method: 'POST' });
+                    window.location.href = '/login.html';
+                } catch (error) {
+                    window.location.href = '/login.html';
+                }
+            }
+        }
+
+        /* ---------- SIDEBAR TOGGLE ---------- */
+        function toggleSidebar() {
+            const sidebar = document.querySelector('.sidebar');
+            const mainContent = document.querySelector('.main-content');
+            const hamburgerMenu = document.querySelector('.hamburger-menu');
+
+            sidebar.classList.toggle('active');
+            mainContent.classList.toggle('sidebar-active');
+
+            // Hide hamburger menu when sidebar is open
+            if (sidebar.classList.contains('active')) {
+                hamburgerMenu.classList.add('hidden');
+            } else {
+                hamburgerMenu.classList.remove('hidden');
+            }
+        }
+
+        /* ---------- CLOSE SIDEBAR WHEN CLICKING OUTSIDE ---------- */
+        document.addEventListener('click', function (event) {
+            const sidebar = document.querySelector('.sidebar');
+            const hamburger = document.querySelector('.hamburger-menu');
+            const mainContent = document.querySelector('.main-content');
+
+            if (!sidebar.contains(event.target) && !hamburger.contains(event.target)) {
+                sidebar.classList.remove('active');
+                mainContent.classList.remove('sidebar-active');
+                hamburger.classList.remove('hidden'); // Show hamburger when sidebar closes
+            }
+        });
+
+        // Print styles
+        const printStyles = document.createElement('style');
+        printStyles.textContent = `
+            @media print {
+                .sidebar { display: none !important; }
+                .main-content { margin-left: 0 !important; }
+                .top-header { display: none !important; }
+                .btn { display: none !important; }
+                .card { border: 1px solid #ddd !important; }
+            }
+        `;
+        document.head.appendChild(printStyles);
+    </script>
+</body>
+
+</html>

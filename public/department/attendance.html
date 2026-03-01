@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drive Attendance Management - TPO Cell ERP System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f4f7f6;
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #333;
+        }
+
+        .navbar {
+            background: white;
+            padding: 15px 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            border-bottom: 1px solid #eee;
+        }
+
+        .navbar-brand {
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .container-fluid {
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            background: white;
+            color: #333;
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            border-radius: 10px 10px 0 0;
+        }
+
+        .card-header h4 {
+            margin: 0;
+            font-weight: 600;
+            color: #444;
+        }
+
+        .form-control,
+        .form-select {
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 10px;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-weight: 500;
+        }
+
+        .table {
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .table thead {
+            background-color: #f8f9fa !important;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .table thead th {
+            background-color: #f8f9fa !important;
+            color: #495057 !important;
+            padding: 15px;
+            font-weight: 600;
+            text-align: left;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border: none;
+        }
+
+        .attendance-present {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .attendance-absent {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .attendance-late {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .sidebar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+            position: fixed;
+            width: 250px;
+            left: 0;
+            top: 0;
+            z-index: 1000;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar.active {
+            transform: translateX(0);
+        }
+
+        .hamburger-menu {
+            display: block;
+            position: fixed;
+            top: 15px;
+            left: 20px;
+            z-index: 1001;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: opacity 0.3s ease;
+        }
+
+        .hamburger-menu.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .sidebar-header {
+            padding: 15px 10px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+        }
+
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+
+        .sidebar-item {
+            padding: 12px 20px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            display: block;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-item:hover,
+        .sidebar-item.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-left-color: white;
+        }
+
+        .main-content {
+            margin-left: 0;
+            padding: 70px 20px 20px 20px;
+            transition: margin-left 0.3s ease;
+            background-color: #f4f7f6;
+            min-height: 100vh;
+        }
+
+        .main-content.sidebar-active {
+            margin-left: 250px;
+        }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .screen-logo {
+            position: fixed;
+            top: 5px;
+            right: 20px;
+            width: 200px;
+            height: 60px;
+            background: white;
+            padding: 8px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+            z-index: 1002;
+        }
+
+        .screen-logo img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- HAMBURGER MENU -->
+    <button class="hamburger-menu" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- College Logo in Screen Corner -->
+    <div class="screen-logo">
+        <img width="200" height="50"
+            src="https://garwarecollege.mespune.in/wp-content/uploads/2024/10/Abasaheb-Garware-College-logo-01.png"
+            alt="MES Abasaheb Garware College, Pune" style="object-fit: contain;">
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <img src="https://garwarecollege.mespune.in/wp-content/uploads/2024/10/Abasaheb-Garware-College-logo-01.png"
+                alt="MES Abasaheb Garware College, Pune"
+                style="width: 95%; height: auto; max-width: 220px; background: white; padding: 10px; border-radius: 8px; box-sizing: border-box;">
+            <button class="sidebar-toggle" onclick="toggleSidebar()"
+                style="position: absolute; top: 5px; right: 5px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; color: white; padding: 8px 12px; border-radius: 5px; cursor: pointer; font-size: 16px; z-index: 1002;">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+        <div class="sidebar-menu">
+            <a href="dashboard.html" class="sidebar-item">
+                <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+            </a>
+            <a href="companies.html" class="sidebar-item">
+                <i class="fas fa-building me-2"></i>Manage Companies
+            </a>
+            <a href="schedule.html" class="sidebar-item">
+                <i class="fas fa-calendar me-2"></i>Schedule Drives
+            </a>
+            <a href="notices.html" class="sidebar-item">
+                <i class="fas fa-bell me-2"></i>Manage Notices
+            </a>
+            <a href="applications.html" class="sidebar-item">
+                <i class="fas fa-file-alt me-2"></i>Student Applications
+            </a>
+            <a href="results.html" class="sidebar-item">
+                <i class="fas fa-clipboard-check me-2"></i>Enter Results
+            </a>
+            <a href="placements.html" class="sidebar-item">
+                <i class="fas fa-trophy me-2"></i>Confirm Placements
+            </a>
+            <a href="reports.html" class="sidebar-item">
+                <i class="fas fa-chart-bar me-2"></i>Reports
+            </a>
+            <a href="attendance.html" class="sidebar-item active">
+                <i class="fas fa-user-check me-2"></i>Attendance
+            </a>
+            <a href="../change-password.html" class="sidebar-item">
+                <i class="fas fa-key me-2"></i>Change Password
+            </a>
+            <a href="#" class="sidebar-item" onclick="logout()">
+                <i class="fas fa-sign-out-alt me-2"></i>Logout
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h4><i class="fas fa-user-check me-2"></i>Drive Attendance Management</h4>
+                    </div>
+                    <div class="card-body">
+                        <!-- Drive Selection and Actions -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label for="driveSelect" class="form-label">Select Drive</label>
+                                <select id="driveSelect" class="form-select" onchange="loadDriveAttendance()">
+                                    <option value="">Select a drive...</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <button class="btn btn-primary" onclick="showAttendanceModal()">
+                                    <i class="fas fa-plus me-2"></i>Mark Attendance
+                                </button>
+                                <button class="btn btn-success" onclick="generateAttendanceReport()">
+                                    <i class="fas fa-file-alt me-2"></i>Generate Report
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Attendance Records Table -->
+                        <div id="attendanceContent">
+                            <div class="text-center text-muted mb-4">
+                                <p>Select a drive to view and manage attendance records.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Attendance Modal -->
+    <div class="modal fade" id="attendanceModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Mark Attendance</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="attendanceForm">
+                        <div class="table-responsive">
+                            <table class="table table-hover" id="attendanceTable">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Student Name</th>
+                                        <th>Roll No</th>
+                                        <th class="text-center">Present</th>
+                                        <th class="text-center">Absent</th>
+                                        <th>Remarks</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="attendanceTableBody">
+                                    <!-- Attendance records will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="mt-3">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="button" class="btn btn-primary" onclick="saveAttendance()">
+                                <i class="fas fa-save me-2"></i>Save Attendance
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        let currentDriveId = null;
+        let attendanceData = [];
+
+        // Load drives on page load
+        window.addEventListener('load', async () => {
+            await loadDrives();
+        });
+
+        async function loadDrives() {
+            try {
+                const response = await fetch('/api/department/drives');
+                if (response.ok) {
+                    const drives = await response.json();
+                    const driveSelect = document.getElementById('driveSelect');
+
+                    driveSelect.innerHTML = '<option value="">Select a drive...</option>';
+                    drives.forEach(drive => {
+                        const option = document.createElement('option');
+                        option.value = drive.collaborate_id;
+                        option.textContent = `${drive.company_name} - ${drive.job_role} (${new Date(drive.drive_date).toLocaleDateString()})`;
+                        driveSelect.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading drives:', error);
+            }
+        }
+
+        async function loadDriveAttendance() {
+            const driveId = document.getElementById('driveSelect').value;
+            if (!driveId) {
+                document.getElementById('attendanceContent').innerHTML =
+                    '<div class="text-center text-muted mb-4"><p>Please select a drive to view attendance records.</p></div>';
+                return;
+            }
+
+            currentDriveId = driveId;
+
+            try {
+                const response = await fetch(`/api/department/attendance/${driveId}`);
+                if (response.ok) {
+                    attendanceData = await response.json();
+                    displayAttendanceTable();
+                } else {
+                    document.getElementById('attendanceContent').innerHTML =
+                        '<div class="alert alert-danger">Error loading attendance records.</div>';
+                }
+            } catch (error) {
+                console.error('Error loading attendance:', error);
+                document.getElementById('attendanceContent').innerHTML =
+                    '<div class="alert alert-danger">Error loading attendance records.</div>';
+            }
+        }
+
+        function displayAttendanceTable() {
+            const tbody = document.getElementById('attendanceTableBody');
+            tbody.innerHTML = '';
+
+            if (attendanceData.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">No attendance records found for this drive.</td></tr>';
+                return;
+            }
+
+            attendanceData.forEach((record, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <div class="avatar-sm bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2">
+                                ${record.first_name.charAt(0)}${record.last_name.charAt(0)}
+                            </div>
+                            <div>
+                                <div class="fw-semibold">${record.first_name} ${record.last_name}</div>
+                                <small class="text-muted">${record.roll_no}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="badge bg-secondary">${record.roll_no}</span></td>
+                    <td>
+                        <div class="form-check d-flex justify-content-center">
+                            <input class="form-check-input" type="checkbox" id="present_${index}" ${record.attendance_status === 'Present' ? 'checked' : ''} onchange="updateAttendanceStatus(${index}, 'Present')">
+                        </div>
+                    </td>
+                    <td>
+                        <div class="form-check d-flex justify-content-center">
+                            <input class="form-check-input" type="checkbox" id="absent_${index}" ${record.attendance_status === 'Absent' ? 'checked' : ''} onchange="updateAttendanceStatus(${index}, 'Absent')">
+                        </div>
+                    </td>
+                    <td><input type="text" class="form-control form-control-sm" id="remarks_${index}" value="${record.remarks || (record.attendance_status === 'Absent' ? 'Absent for drive' : (record.attendance_status === 'Present' ? 'Present for drive' : ''))}" onchange="updateAttendanceRemarks(${index}, this.value)" placeholder="Remarks"></td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function showAttendanceModal() {
+            if (!currentDriveId) {
+                alert('Please select a drive first.');
+                return;
+            }
+
+            const modal = new bootstrap.Modal(document.getElementById('attendanceModal'));
+            modal.show();
+        }
+
+        async function updateAttendanceStatus(index, status) {
+            const isChecked = document.getElementById(`${status.toLowerCase()}_${index}`).checked;
+
+            if (!isChecked) {
+                attendanceData[index].attendance_status = null;
+                attendanceData[index].remarks = '';
+                document.getElementById(`remarks_${index}`).value = '';
+            } else {
+                attendanceData[index].attendance_status = status;
+
+                if (status === 'Present') {
+                    document.getElementById(`absent_${index}`).checked = false;
+                    attendanceData[index].remarks = 'Present for drive';
+                } else if (status === 'Absent') {
+                    document.getElementById(`present_${index}`).checked = false;
+                    attendanceData[index].remarks = 'Absent for drive';
+                }
+                document.getElementById(`remarks_${index}`).value = attendanceData[index].remarks;
+            }
+        }
+
+        async function updateAttendanceRemarks(index, remarks) {
+            attendanceData[index].remarks = remarks;
+        }
+
+        async function saveAttendance() {
+            if (!currentDriveId) return;
+
+            try {
+                const response = await fetch('/api/department/attendance', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        collaborate_id: currentDriveId,
+                        students: attendanceData.map(record => ({
+                            roll_no: record.roll_no,
+                            attendance_status: record.attendance_status || 'Present',
+                            check_in_time: record.check_in_time || null,
+                            check_out_time: record.check_out_time || null,
+                            remarks: record.remarks || ''
+                        }))
+                    })
+                });
+
+                if (response.ok) {
+                    alert('Attendance saved successfully!');
+                    bootstrap.Modal.getInstance(document.getElementById('attendanceModal')).hide();
+                } else {
+                    alert('Error saving attendance. Please try again.');
+                }
+            } catch (error) {
+                console.error('Error saving attendance:', error);
+                alert('Error saving attendance. Please try again.');
+            }
+        }
+
+        async function generateAttendanceReport() {
+            if (!currentDriveId) {
+                alert('Please select a drive first.');
+                return;
+            }
+
+            try {
+                // Fetch the latest attendance data for the report
+                const response = await fetch(`/api/department/attendance/${currentDriveId}`);
+                if (response.ok) {
+                    const data = await response.json();
+
+                    if (data.length === 0) {
+                        alert('No attendance records found for this drive.');
+                        return;
+                    }
+
+                    const driveSelect = document.getElementById('driveSelect');
+                    const driveText = driveSelect.options[driveSelect.selectedIndex].text;
+                    const filename = `Attendance_Report_${driveText.replace(/[/\\?%*:|"<>]/g, '_')}.csv`;
+
+                    const csvContent = convertToCSV(data);
+                    downloadCSV(csvContent, filename);
+                } else {
+                    alert('Error generating report. Please try again.');
+                }
+            } catch (error) {
+                console.error('Error generating report:', error);
+                alert('Error generating report. Please try again.');
+            }
+        }
+
+        function convertToCSV(data) {
+            const headers = ['Roll No', 'Name', 'Status', 'Remarks'];
+            const rows = data.map(record => [
+                record.roll_no,
+                `${record.first_name} ${record.last_name}`,
+                record.attendance_status || 'Present',
+                record.remarks || ''
+            ]);
+
+            const csvHeaders = headers.join(',');
+            const csvRows = rows.map(row =>
+                row.map(cell => `"${(cell || '').toString().replace(/"/g, '""')}"`).join(',')
+            );
+            return [csvHeaders, ...csvRows].join('\n');
+        }
+
+        function downloadCSV(content, filename) {
+            const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.setAttribute('hidden', '');
+            a.setAttribute('href', url);
+            a.setAttribute('download', filename);
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+        /* ---------- LOGOUT ---------- */
+        function logout() {
+            localStorage.clear();
+            sessionStorage.clear();
+            window.location.href = "../login.html";
+        }
+
+        /* ---------- SIDEBAR TOGGLE ---------- */
+        function toggleSidebar() {
+            const sidebar = document.querySelector('.sidebar');
+            const mainContent = document.querySelector('.main-content');
+            const hamburgerMenu = document.querySelector('.hamburger-menu');
+
+            sidebar.classList.toggle('active');
+            mainContent.classList.toggle('sidebar-active');
+
+            if (sidebar.classList.contains('active')) {
+                hamburgerMenu.classList.add('hidden');
+            } else {
+                hamburgerMenu.classList.remove('hidden');
+            }
+        }
+
+        /* ---------- CLOSE SIDEBAR WHEN CLICKING OUTSIDE ---------- */
+        document.addEventListener('click', function (event) {
+            const sidebar = document.querySelector('.sidebar');
+            const hamburger = document.querySelector('.hamburger-menu');
+            const mainContent = document.querySelector('.main-content');
+
+            if (!sidebar.contains(event.target) && !hamburger.contains(event.target)) {
+                sidebar.classList.remove('active');
+                mainContent.classList.remove('sidebar-active');
+                hamburger.classList.remove('hidden');
+            }
+        });
+    </script>
+</body>
+
+</html>

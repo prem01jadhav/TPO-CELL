@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enter Results - TPO Cell ERP System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .sidebar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+            position: fixed;
+            width: 250px;
+            left: 0;
+            top: 0;
+            z-index: 1000;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+        }
+        .sidebar.active {
+            transform: translateX(0);
+        }
+        .hamburger-menu {
+            display: block;
+            position: fixed;
+            top: 15px;
+            left: 20px;
+            z-index: 1001;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: opacity 0.3s ease;
+        }
+        .hamburger-menu.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        .sidebar-header {
+            padding: 15px 10px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            position: relative;
+        }
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+        .sidebar-item {
+            padding: 12px 20px;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            display: block;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+        .sidebar-item:hover, .sidebar-item.active {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border-left-color: white;
+        }
+        .main-content {
+            margin-left: 0;
+            padding: 70px 20px 20px 20px;
+            transition: margin-left 0.3s ease;
+        }
+        .main-content.sidebar-active {
+            margin-left: 250px;
+        }
+        .top-header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .application-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: transform 0.2s ease;
+            border-left: 4px solid #667eea;
+        }
+        .application-card:hover {
+            transform: translateY(-2px);
+        }
+        .status-select {
+            min-width: 120px;
+        }
+        .application-status {
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .status-applied { background: #e3f2fd; color: #1976d2; }
+        .status-selected { background: #e8f5e8; color: #2e7d32; }
+        .status-rejected { background: #ffebee; color: #c62828; }
+        .status-pending { background: #fff3e0; color: #f57c00; }
+        
+        /* Table Styles */
+        .table-responsive {
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .table td:last-child {
+            position: relative;
+        }
+        
+        .avatar-sm {
+            width: 35px;
+            height: 35px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        /* Result Dropdown Styles */
+        .result-dropdown {
+            position: fixed;
+            z-index: 9999;
+            min-width: 450px;
+            max-width: 600px;
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            display: none;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .result-dropdown .card {
+            border: none;
+            border-radius: 8px;
+        }
+        
+        .result-dropdown .card-title {
+            color: #667eea;
+            font-weight: 600;
+        }
+        
+        .dropdown-application-status {
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+        .alert {
+            border-radius: 10px;
+            border: none;
+        }
+        .filter-section {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .screen-logo {
+            position: fixed;
+            top: 5px;
+            right: 20px;
+            width: 200px;
+            height: 60px;
+            background: white;
+            padding: 8px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+            z-index: 1002;
+        }
+    </style>
+</head>
+<body>
+    <!-- HAMBURGER MENU -->
+    <button class="hamburger-menu" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- College Logo in Screen Corner -->
+    <div class="screen-logo">
+        <img width="200" height="50" src="https://garwarecollege.mespune.in/wp-content/uploads/2024/10/Abasaheb-Garware-College-logo-01.png" alt="MES Abasaheb Garware College, Pune" style="object-fit: contain;">
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <img src="https://garwarecollege.mespune.in/wp-content/uploads/2024/10/Abasaheb-Garware-College-logo-01.png" alt="MES Abasaheb Garware College, Pune" style="width: 95%; height: auto; max-width: 220px; background: white; padding: 10px; border-radius: 8px; box-sizing: border-box;">
+            <button class="sidebar-toggle" onclick="toggleSidebar()" style="position: absolute; top: 5px; right: 5px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; color: white; padding: 8px 12px; border-radius: 5px; cursor: pointer; font-size: 16px; z-index: 1002;">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+        <div class="sidebar-menu">
+            <a href="dashboard.html" class="sidebar-item">
+                <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+            </a>
+            <a href="companies.html" class="sidebar-item">
+                <i class="fas fa-building me-2"></i>Manage Companies
+            </a>
+            <a href="schedule.html" class="sidebar-item">
+                <i class="fas fa-calendar me-2"></i>Schedule Drives
+            </a>
+            <a href="notices.html" class="sidebar-item">
+                <i class="fas fa-bell me-2"></i>Manage Notices
+            </a>
+            <a href="applications.html" class="sidebar-item">
+                <i class="fas fa-file-alt me-2"></i>Student Applications
+            </a>
+            <a href="#" class="sidebar-item active">
+                <i class="fas fa-clipboard-check me-2"></i>Enter Results
+            </a>
+            <a href="placements.html" class="sidebar-item">
+                <i class="fas fa-trophy me-2"></i>Confirm Placements
+            </a>
+            <a href="reports.html" class="sidebar-item">
+                <i class="fas fa-chart-bar me-2"></i>Reports
+            </a>
+            <a href="../change-password.html" class="sidebar-item">
+                <i class="fas fa-key me-2"></i>Change Password
+            </a>
+            <a href="#" class="sidebar-item" onclick="logout()">
+                <i class="fas fa-sign-out-alt me-2"></i>Logout
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Header -->
+        <div class="top-header">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h2>Enter Student Results</h2>
+                    <p class="text-muted mb-0">Update round-wise results for student applications</p>
+                </div>
+                <div class="col-md-6 text-end">
+                    <button class="btn btn-primary" onclick="saveAllResults()">
+                        <i class="fas fa-save me-2"></i>Save All Changes
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="alert-container"></div>
+
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <div class="row align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label">Filter by Company</label>
+                    <select class="form-select" id="companyFilter" onchange="filterApplications()">
+                        <option value="">All Companies</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Filter by Round</label>
+                    <select class="form-select" id="roundFilter" onchange="filterApplications()">
+                        <option value="">All Rounds</option>
+                        <option value="aptitude">Aptitude</option>
+                        <option value="technical">Technical</option>
+                        <option value="hr">HR</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Filter by Status</label>
+                    <select class="form-select" id="statusFilter" onchange="filterApplications()">
+                        <option value="">All Status</option>
+                        <option value="Applied">Applied</option>
+                        <option value="Selected">Selected</option>
+                        <option value="Rejected">Rejected</option>
+                        <option value="Not Applied">Not Applied</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Applications List -->
+        <div id="applicationsList">
+            <!-- Applications will be loaded here -->
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        let applications = [];
+        let filteredApplications = [];
+
+        window.addEventListener('load', () => {
+            loadApplications();
+        });
+
+        async function loadApplications() {
+            try {
+                const response = await fetch('/api/department/applications');
+                if (response.ok) {
+                    applications = await response.json();
+                    filteredApplications = [...applications];
+                    displayApplications();
+                    populateCompanyFilter();
+                } else {
+                    window.location.href = '/login.html';
+                }
+            } catch (error) {
+                console.error('Error loading applications:', error);
+                showAlert('Error loading applications. Please try again.');
+            }
+        }
+
+        function populateCompanyFilter() {
+            const companies = [...new Set(applications.map(app => app.company_name))];
+            const select = document.getElementById('companyFilter');
+            
+            companies.forEach(company => {
+                const option = document.createElement('option');
+                option.value = company;
+                option.textContent = company;
+                select.appendChild(option);
+            });
+        }
+
+        function filterApplications() {
+            const companyFilter = document.getElementById('companyFilter').value;
+            const roundFilter = document.getElementById('roundFilter').value;
+            const statusFilter = document.getElementById('statusFilter').value;
+
+            filteredApplications = applications.filter(app => {
+                let matchCompany = !companyFilter || app.company_name === companyFilter;
+                let matchRound = !roundFilter || 
+                    (roundFilter === 'aptitude' && app.aptitude_status !== 'Not Applied') ||
+                    (roundFilter === 'technical' && app.technical_status !== 'Not Applied') ||
+                    (roundFilter === 'hr' && app.hr_status !== 'Not Applied');
+                let matchStatus = !statusFilter || 
+                    app.aptitude_status === statusFilter ||
+                    app.technical_status === statusFilter ||
+                    app.hr_status === statusFilter ||
+                    app.final_status === statusFilter;
+
+                return matchCompany && matchRound && matchStatus;
+            });
+
+            displayApplications();
+        }
+
+        function displayApplications() {
+            const container = document.getElementById('applicationsList');
+            
+            if (filteredApplications.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-5">
+                        <i class="fas fa-clipboard-check fa-4x text-muted mb-3"></i>
+                        <h4 class="text-muted">No Applications Found</h4>
+                        <p class="text-muted">No applications match the current filter criteria.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Name</th>
+                                <th>Roll No</th>
+                                <th>Company</th>
+                                <th>Role</th>
+                                <th>Applied Date</th>
+                                <th>Results</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${filteredApplications.map(app => `
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div>
+                                                <div class="fw-semibold">${app.first_name} ${app.last_name}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>${app.roll_no}</td>
+                                    <td>${app.company_name}</td>
+                                    <td>${app.job_role}</td>
+                                    <td>${new Date(app.application_date).toLocaleDateString()}</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-success" onclick="console.log('Add Result clicked for:', ${app.give_id}); toggleResultDropdown(${app.give_id})">
+                                            <i class="fas fa-plus"></i> Add Result
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-info ms-1" onclick="console.log('View clicked for:', ${app.give_id}, 'Type:', typeof ${app.give_id}); viewResultHistory(${app.give_id})">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <div id="resultDropdown_${app.give_id}" class="result-dropdown" style="display: none;">
+                                            <div class="card shadow-sm mt-2">
+                                                <div class="card-body p-3">
+                                                    <h6 class="card-title mb-3">Update Results - ${app.first_name} ${app.last_name}</h6>
+                                                    <div class="row">
+                                                        <div class="col-md-6 mb-2">
+                                                            <label class="form-label small">Aptitude Round</label>
+                                                            <select class="form-select form-select-sm status-select" 
+                                                                    data-give-id="${app.give_id}" 
+                                                                    data-round="aptitude"
+                                                                    onchange="updateResult(this)">
+                                                                <option value="Not Applied" ${app.aptitude_status === 'Not Applied' ? 'selected' : ''}>Not Applied</option>
+                                                                <option value="Applied" ${app.aptitude_status === 'Applied' ? 'selected' : ''}>Applied</option>
+                                                                <option value="Selected" ${app.aptitude_status === 'Selected' ? 'selected' : ''}>Selected</option>
+                                                                <option value="Rejected" ${app.aptitude_status === 'Rejected' ? 'selected' : ''}>Rejected</option>
+                                                            </select>
+                                                            <div class="mt-1">
+                                                                <span class="dropdown-application-status ${getStatusClass(app.aptitude_status)}">
+                                                                    ${app.aptitude_status}
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-6 mb-2">
+                                                            <label class="form-label small">Technical Round</label>
+                                                            <select class="form-select form-select-sm status-select" 
+                                                                    data-give-id="${app.give_id}" 
+                                                                    data-round="technical"
+                                                                    onchange="updateResult(this)">
+                                                                <option value="Not Applied" ${app.technical_status === 'Not Applied' ? 'selected' : ''}>Not Applied</option>
+                                                                <option value="Applied" ${app.technical_status === 'Applied' ? 'selected' : ''}>Applied</option>
+                                                                <option value="Selected" ${app.technical_status === 'Selected' ? 'selected' : ''}>Selected</option>
+                                                                <option value="Rejected" ${app.technical_status === 'Rejected' ? 'selected' : ''}>Rejected</option>
+                                                            </select>
+                                                            <div class="mt-1">
+                                                                <span class="dropdown-application-status ${getStatusClass(app.technical_status)}">
+                                                                    ${app.technical_status}
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-6 mb-2">
+                                                            <label class="form-label small">HR Round</label>
+                                                            <select class="form-select form-select-sm status-select" 
+                                                                    data-give-id="${app.give_id}" 
+                                                                    data-round="hr"
+                                                                    onchange="updateResult(this)">
+                                                                <option value="Not Applied" ${app.hr_status === 'Not Applied' ? 'selected' : ''}>Not Applied</option>
+                                                                <option value="Applied" ${app.hr_status === 'Applied' ? 'selected' : ''}>Applied</option>
+                                                                <option value="Selected" ${app.hr_status === 'Selected' ? 'selected' : ''}>Selected</option>
+                                                                <option value="Rejected" ${app.hr_status === 'Rejected' ? 'selected' : ''}>Rejected</option>
+                                                            </select>
+                                                            <div class="mt-1">
+                                                                <span class="dropdown-application-status ${getStatusClass(app.hr_status)}">
+                                                                    ${app.hr_status}
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-6 mb-2">
+                                                            <label class="form-label small">Final Status</label>
+                                                            <select class="form-select form-select-sm status-select" 
+                                                                    data-give-id="${app.give_id}" 
+                                                                    data-round="final"
+                                                                    onchange="updateResult(this)">
+                                                                <option value="Not Applied" ${app.final_status === 'Not Applied' ? 'selected' : ''}>Not Applied</option>
+                                                                <option value="Applied" ${app.final_status === 'Applied' ? 'selected' : ''}>Applied</option>
+                                                                <option value="Selected" ${app.final_status === 'Selected' ? 'selected' : ''}>Selected</option>
+                                                                <option value="Rejected" ${app.final_status === 'Rejected' ? 'selected' : ''}>Rejected</option>
+                                                            </select>
+                                                            <div class="mt-1">
+                                                                <span class="dropdown-application-status ${getStatusClass(app.final_status)}">
+                                                                    ${app.final_status}
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="mt-2 text-end">
+                                                        <button class="btn btn-sm btn-secondary" onclick="event.stopPropagation(); closeResultDropdown(${app.give_id})">Close</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        // Show alert function
+        function showAlert(message, type = 'info') {
+            // Remove existing alerts
+            const existingAlerts = document.querySelectorAll('.custom-alert');
+            existingAlerts.forEach(alert => alert.remove());
+            
+            // Create alert element
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show custom-alert`;
+            alertDiv.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                z-index: 10000;
+                min-width: 300px;
+                border-radius: 8px;
+                box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            `;
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            document.body.appendChild(alertDiv);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.remove();
+                }
+            }, 5000);
+        }
+
+        // Test function to verify JavaScript is working
+        function testFunction() {
+            console.log('Test function called - JavaScript is working!');
+            alert('JavaScript is working!');
+        }
+        
+        // Close dropdown function
+        window.closeResultDropdown = function(giveId) {
+            console.log('closeResultDropdown called with giveId:', giveId);
+            const dropdown = document.getElementById(`resultDropdown_${giveId}`);
+            if (dropdown) {
+                dropdown.style.display = 'none';
+                console.log('Dropdown closed');
+            }
+        };
+        
+        // Make functions globally accessible
+        window.toggleResultDropdown = function(giveId) {
+            console.log('toggleResultDropdown called with giveId:', giveId);
+            
+            // Close all other dropdowns first
+            document.querySelectorAll('.result-dropdown').forEach(dd => {
+                dd.style.display = 'none';
+            });
+            
+            // Find and toggle current dropdown
+            const dropdown = document.getElementById(`resultDropdown_${giveId}`);
+            console.log('Dropdown element:', dropdown);
+            
+            if (dropdown) {
+                const isVisible = dropdown.style.display === 'block';
+                
+                if (!isVisible) {
+                    // Position the dropdown near the button
+                    const button = event.target.closest('button');
+                    if (button) {
+                        const rect = button.getBoundingClientRect();
+                        const dropdownWidth = 450;
+                        
+                        // Calculate position to keep dropdown in viewport
+                        let leftPos = rect.left;
+                        let topPos = rect.bottom + 5;
+                        
+                        // Adjust if dropdown goes beyond right edge
+                        if (leftPos + dropdownWidth > window.innerWidth) {
+                            leftPos = window.innerWidth - dropdownWidth - 20;
+                        }
+                        
+                        // Adjust if dropdown goes beyond bottom edge
+                        if (topPos + 300 > window.innerHeight) {
+                            topPos = rect.top - 305; // Show above button
+                        }
+                        
+                        dropdown.style.top = topPos + 'px';
+                        dropdown.style.left = leftPos + 'px';
+                        console.log('Adjusted dropdown position:', { left: leftPos, top: topPos });
+                    }
+                }
+                
+                dropdown.style.display = isVisible ? 'none' : 'block';
+                console.log('Dropdown', isVisible ? 'closed' : 'opened');
+            } else {
+                console.error('Dropdown not found for giveId:', giveId);
+            }
+        };
+        
+        window.viewResultHistory = function(giveId) {
+            console.log('viewResultHistory called with giveId:', giveId);
+            console.log('Type of giveId:', typeof giveId);
+            console.log('Applications array:', applications);
+            console.log('Applications length:', applications.length);
+            
+            // Convert to number for proper comparison
+            giveId = Number(giveId);
+            console.log('Converted giveId:', giveId, 'Type:', typeof giveId);
+            
+            // Log all application give_ids for debugging
+            if (applications.length > 0) {
+                console.log('All application give_ids:', applications.map(a => a.give_id));
+            }
+            
+            const app = applications.find(a => a.give_id == giveId); // Use == instead of ===
+            console.log('Found application:', app);
+            
+            if (!app) {
+                console.error('Application not found for giveId:', giveId);
+                console.error('Available give_ids:', applications.map(a => a.give_id));
+                showAlert(`Application not found for ID: ${giveId}`, 'danger');
+                return;
+            }
+            
+            // Check if Bootstrap is available
+            if (typeof bootstrap === 'undefined') {
+                console.error('Bootstrap is not loaded!');
+                showAlert('Bootstrap library not loaded', 'danger');
+                return;
+            }
+            
+            console.log('Creating modal for:', app.first_name, app.last_name);
+            
+            // Create modal to show result history
+            const modalHtml = `
+                <div class="modal fade" id="resultModal_${giveId}" tabindex="-1">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">
+                                    <i class="fas fa-eye me-2"></i>Result History - ${app.first_name} ${app.last_name}
+                                </h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <h6 class="text-muted mb-3">Student Information</h6>
+                                        <p><strong>Roll No:</strong> ${app.roll_no}</p>
+                                        <p><strong>Company:</strong> ${app.company_name}</p>
+                                        <p><strong>Role:</strong> ${app.job_role}</p>
+                                        <p><strong>Applied Date:</strong> ${new Date(app.application_date).toLocaleDateString()}</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <h6 class="text-muted mb-3">Current Results</h6>
+                                        <div class="mb-2">
+                                            <strong>Aptitude Round:</strong>
+                                            <span class="ms-2 dropdown-application-status ${getStatusClass(app.aptitude_status)}">
+                                                ${app.aptitude_status}
+                                            </span>
+                                        </div>
+                                        <div class="mb-2">
+                                            <strong>Technical Round:</strong>
+                                            <span class="ms-2 dropdown-application-status ${getStatusClass(app.technical_status)}">
+                                                ${app.technical_status}
+                                            </span>
+                                        </div>
+                                        <div class="mb-2">
+                                            <strong>HR Round:</strong>
+                                            <span class="ms-2 dropdown-application-status ${getStatusClass(app.hr_status)}">
+                                                ${app.hr_status}
+                                            </span>
+                                        </div>
+                                        <div class="mb-2">
+                                            <strong>Final Status:</strong>
+                                            <span class="ms-2 dropdown-application-status ${getStatusClass(app.final_status)}">
+                                                ${app.final_status}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                <button type="button" class="btn btn-success" onclick="toggleResultDropdown(${giveId}); bootstrap.Modal.getInstance(document.getElementById('resultModal_${giveId}')).hide();">
+                                    <i class="fas fa-edit me-1"></i>Edit Results
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Remove existing modal if any
+            const existingModal = document.getElementById(`resultModal_${giveId}`);
+            if (existingModal) {
+                existingModal.remove();
+            }
+            
+            // Add modal to body and show it
+            console.log('Adding modal to body...');
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+            
+            const modalElement = document.getElementById(`resultModal_${giveId}`);
+            console.log('Modal element:', modalElement);
+            
+            if (modalElement) {
+                console.log('Creating Bootstrap modal...');
+                const modal = new bootstrap.Modal(modalElement);
+                console.log('Bootstrap modal created:', modal);
+                
+                console.log('Showing modal...');
+                modal.show();
+                console.log('Modal show() called');
+            } else {
+                console.error('Modal element not found!');
+                showAlert('Failed to create modal', 'danger');
+            }
+            
+            // Remove modal from DOM when hidden
+            document.getElementById(`resultModal_${giveId}`).addEventListener('hidden.bs.modal', function() {
+                this.remove();
+            });
+        }
+
+        function getStatusClass(status) {
+            switch (status) {
+                case 'Selected': return 'status-selected';
+                case 'Rejected': return 'status-rejected';
+                case 'Applied': return 'status-applied';
+                default: return 'status-pending';
+            }
+        }
+
+        async function updateResult(selectElement) {
+            const giveId = selectElement.dataset.giveId;
+            const round = selectElement.dataset.round;
+            const status = selectElement.value;
+
+            console.log('Updating result:', { giveId, round, status });
+
+            // Get all current status values for this application
+            const app = applications.find(a => a.give_id == giveId);
+            if (!app) {
+                console.error('Application not found for giveId:', giveId);
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/department/result/${giveId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        aptitude_status: round === 'aptitude' ? status : (app.aptitude_status || 'Not Applied'),
+                        technical_status: round === 'technical' ? status : (app.technical_status || 'Not Applied'),
+                        hr_status: round === 'hr' ? status : (app.hr_status || 'Not Applied'),
+                        final_status: round === 'final' ? status : (app.final_status || 'Not Applied')
+                    })
+                });
+
+                console.log('Response status:', response.status);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log('Response data:', data);
+                    showAlert('Result updated successfully!', 'success');
+                    
+                    // Update the status badge in dropdown
+                    const statusBadge = selectElement.parentElement.querySelector('.dropdown-application-status');
+                    if (statusBadge) {
+                        statusBadge.className = `dropdown-application-status ${getStatusClass(status)}`;
+                        statusBadge.textContent = status;
+                    }
+                    
+                    // Update the application in the array
+                    app[round + '_status'] = status;
+                    
+                } else {
+                    const errorData = await response.json();
+                    console.error('Update failed:', errorData);
+                    showAlert('Failed to update result: ' + (errorData.message || 'Unknown error'), 'danger');
+                }
+            } catch (error) {
+                console.error('Network error:', error);
+                showAlert('Network error. Please check your connection and try again.', 'danger');
+                // Revert the select value
+                const originalApp = applications.find(a => a.give_id == giveId);
+                if (originalApp) {
+                    selectElement.value = originalApp[round + '_status'];
+                }
+            }
+        }
+
+        async function saveAllResults() {
+            const changedSelects = document.querySelectorAll('.status-select');
+            let hasChanges = false;
+            
+            for (let select of changedSelects) {
+                const giveId = select.dataset.giveId;
+                const round = select.dataset.round;
+                const status = select.value;
+                const originalApp = applications.find(a => a.give_id == giveId);
+                
+                if (originalApp && originalApp[round + '_status'] !== status) {
+                    hasChanges = true;
+                    break;
+                }
+            }
+            
+            if (!hasChanges) {
+                showAlert('No changes to save.', 'info');
+                return;
+            }
+
+            if (!confirm('Are you sure you want to save all changes?')) {
+                return;
+            }
+
+            showAlert('All changes have been saved automatically as you made them.', 'success');
+        }
+
+        function showAlert(message, type = 'success') {
+            const alertContainer = document.getElementById('alert-container');
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type} alert-dismissible fade show`;
+            alert.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'} me-2"></i>
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            alertContainer.appendChild(alert);
+            
+            setTimeout(() => {
+                if (alert.parentNode) {
+                    alert.remove();
+                }
+            }, 5000);
+        }
+
+        async function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                try {
+                    await fetch('/api/logout', { method: 'POST' });
+                    window.location.href = '/login.html';
+                } catch (error) {
+                    window.location.href = '/login.html';
+                }
+            }
+        }
+
+        /* ---------- SIDEBAR TOGGLE ---------- */
+        function toggleSidebar() {
+            const sidebar = document.querySelector('.sidebar');
+            const mainContent = document.querySelector('.main-content');
+            const hamburgerMenu = document.querySelector('.hamburger-menu');
+            
+            sidebar.classList.toggle('active');
+            mainContent.classList.toggle('sidebar-active');
+            
+            // Hide hamburger menu when sidebar is open
+            if (sidebar.classList.contains('active')) {
+                hamburgerMenu.classList.add('hidden');
+            } else {
+                hamburgerMenu.classList.remove('hidden');
+            }
+        }
+
+        /* ---------- CLOSE SIDEBAR WHEN CLICKING OUTSIDE ---------- */
+        document.addEventListener('click', function(event) {
+            const sidebar = document.querySelector('.sidebar');
+            const hamburger = document.querySelector('.hamburger-menu');
+            const mainContent = document.querySelector('.main-content');
+            
+            if (!sidebar.contains(event.target) && !hamburger.contains(event.target)) {
+                sidebar.classList.remove('active');
+                mainContent.classList.remove('sidebar-active');
+                hamburger.classList.remove('hidden'); // Show hamburger when sidebar closes
+            }
+        });
+
+        // Auto-refresh every 30 seconds to get latest updates
+        setInterval(() => {
+            loadApplications();
+        }, 30000);
+    </script>
+</body>
+</html>

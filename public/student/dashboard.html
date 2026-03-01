@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - TPO Cell ERP System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .sidebar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+            position: fixed;
+            width: 250px;
+            left: 0;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+
+        .sidebar-item {
+            padding: 12px 20px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            display: block;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-item:hover,
+        .sidebar-item.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-left-color: white;
+        }
+
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+        }
+
+        .top-header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease;
+            border-left: 4px solid #667eea;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+
+        .profile-avatar {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+            border: 4px solid #fff;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        .profile-avatar i {
+            font-size: 3rem;
+            color: white;
+        }
+
+        .profile-photo-upload {
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            background: #667eea;
+            color: white;
+            border: 2px solid white;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .profile-photo-upload:hover {
+            background: #764ba2;
+            transform: scale(1.1);
+        }
+
+        .profile-photo-upload input {
+            display: none;
+        }
+
+        .notice-card.urgent {
+            border-left-color: #dc3545;
+        }
+
+        .company-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease;
+        }
+
+        .company-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .badge-status {
+            font-size: 0.8rem;
+            padding: 5px 10px;
+            border-radius: 20px;
+        }
+
+        .profile-section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: white;
+            margin-bottom: 15px;
+        }
+
+        .content-section {
+            display: none !important;
+            visibility: hidden !important;
+            opacity: 0 !important;
+            height: 0 !important;
+            overflow: hidden !important;
+        }
+
+        .content-section.active {
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            height: auto !important;
+            overflow: visible !important;
+        }
+
+        .custom-logo {
+            max-width: 100%;
+            max-height: 80px;
+            width: auto;
+            height: auto;
+            display: block;
+            margin: 0 auto 8px auto;
+            object-fit: contain;
+            background: white;
+            padding: 8px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar-header {
+            padding: 15px 20px;
+            text-align: center;
+        }
+
+        .sidebar-header h4 {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            text-align: center;
+            margin: 0;
+            min-height: 100px;
+        }
+
+        .application-status {
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .floating-notices {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 350px;
+            max-height: 400px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            overflow-y: auto;
+            border: 2px solid #4CAF50;
+        }
+
+        .floating-notice {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .floating-notice h5 {
+            color: #4CAF50;
+            margin: 0 0 10px 0;
+            font-size: 1.1rem;
+        }
+
+        .floating-notice p {
+            margin: 5px 0;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .floating-notice .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .floating-notice .close-btn:hover {
+            color: #333;
+        }
+
+        .status-applied {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .status-selected {
+            background: #e8f5e8;
+            color: #2e7d32;
+        }
+
+        .status-rejected {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .status-pending {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+
+        /* Profile Photo Styles */
+        .profile-photo-container {
+            position: relative;
+            display: inline-block;
+        }
+
+        .profile-photo {
+            border: 3px solid #007bff;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .profile-photo:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3);
+            cursor: pointer;
+        }
+
+        .profile-photo-container::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: 50%;
+            background: rgba(0, 123, 255, 0.1);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .profile-photo-container:hover::after {
+            opacity: 1;
+        }
+
+        /* Camera Overlay Styles */
+        .camera-overlay {
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            width: 35px;
+            height: 35px;
+            background: #007bff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .camera-overlay:hover {
+            background: #0056b3;
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .camera-overlay i {
+            pointer-events: none;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <img width="494" height="115"
+                src="https://garwarecollege.mespune.in/wp-content/uploads/2024/10/Abasaheb-Garware-College-logo-01.png"
+                class="custom-logo" alt="MES Abasaheb Garware College, Pune" decoding="async" fetchpriority="high"
+                srcset="https://garwarecollege.mespune.in/wp-content/uploads/2024/10/Abasaheb-Garware-College-logo-01.png 494w, https://garwarecollege.mespune.in/wp-content/uploads/2024/10/Abasaheb-Garware-College-logo-01-300x70.png 300w"
+                sizes="(max-width: 494px) 100vw, 494px">
+
+        </div>
+        <div class="sidebar-menu">
+            <a href="#" class="sidebar-item active" onclick="showSection('dashboard', event)">
+                <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+            </a>
+            <a href="#" class="sidebar-item" onclick="showSection('profile', event)">
+                <i class="fas fa-user me-2"></i>My Profile
+            </a>
+            <a href="#" class="sidebar-item" onclick="showSection('companies', event)">
+                <i class="fas fa-building me-2"></i>Scheduled Companies
+            </a>
+            <a href="#" class="sidebar-item" onclick="showSection('applications', event)">
+                <i class="fas fa-file-alt me-2"></i>My Applications
+            </a>
+            <a href="#" class="sidebar-item" onclick="showSection('notices', event)">
+                <i class="fas fa-bell me-2"></i>Notices
+            </a>
+            <a href="#" class="sidebar-item" onclick="showSection('placement', event)">
+                <i class="fas fa-trophy me-2"></i>Placement Status
+            </a>
+            <a href="#" class="sidebar-item" onclick="changePassword()">
+                <i class="fas fa-key me-2"></i>Change Password
+            </a>
+            <a href="#" class="sidebar-item" onclick="logout()">
+                <i class="fas fa-sign-out-alt me-2"></i>Logout
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Floating Notices -->
+        <div id="floatingNotices" class="floating-notices" style="display: none;">
+            <!-- Auto-generated notices will appear here -->
+        </div>
+
+        <!-- Top Header -->
+        <div class="top-header">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h2>Welcome, <span id="studentName">Student</span>!</h2>
+                    <p class="text-muted mb-0">Manage your placement activities and track applications</p>
+                </div>
+                <div class="col-md-6 text-end">
+                    <span class="badge bg-primary me-2">Roll No: <span id="rollNo">-</span></span>
+                    <span class="badge bg-success">Profile: <span id="profileStatus">Incomplete</span></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Section -->
+        <div id="dashboard" class="content-section active">
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-primary bg-opacity-10 text-primary">
+                            <i class="fas fa-building"></i>
+                        </div>
+                        <h3 id="totalCompanies">0</h3>
+                        <p class="text-muted mb-0">Scheduled Companies</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-success bg-opacity-10 text-success">
+                            <i class="fas fa-file-alt"></i>
+                        </div>
+                        <h3 id="totalApplications">0</h3>
+                        <p class="text-muted mb-0">Applications</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-warning bg-opacity-10 text-warning">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <h3 id="pendingApplications">0</h3>
+                        <p class="text-muted mb-0">Pending</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-icon bg-info bg-opacity-10 text-info">
+                            <i class="fas fa-bell"></i>
+                        </div>
+                        <h3 id="totalNotices">0</h3>
+                        <p class="text-muted mb-0">New Notices</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-8">
+                    <h4 class="mb-3">Latest Notices</h4>
+                    <div id="noticesList">
+                        <!-- Notices will be loaded here -->
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <h4 class="mb-3">Quick Actions</h4>
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-primary" onclick="completeProfile()">
+                            <i class="fas fa-user me-2"></i>Complete Profile
+                        </button>
+                        <button class="btn btn-success" onclick="showSection('companies')">
+                            <i class="fas fa-building me-2"></i>View Companies
+                        </button>
+                        <button class="btn btn-info" onclick="showSection('applications')">
+                            <i class="fas fa-file-alt me-2"></i>Track Applications
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Section -->
+        <div id="profile" class="content-section">
+            <div class="profile-section">
+                <h4 class="mb-4">My Profile</h4>
+                <div id="profileContent">
+                    <!-- Profile will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Application Form Modal -->
+        <div class="modal fade" id="applicationModal" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Apply for Company</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="applicationForm">
+                            <input type="hidden" id="companyId">
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <!-- Form inputs will be added here -->
+                                </div>
+                                <div class="col-md-6">
+                                    <!-- Form inputs will be added here -->
+                                </div>
+                            </div>
+
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Companies Section -->
+        <div id="companies" class="content-section">
+            <h4 class="mb-4">Scheduled Companies</h4>
+            <div id="companiesList">
+                <!-- Companies will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Applications Section -->
+        <div id="applications" class="content-section">
+            <h4 class="mb-4">My Applications</h4>
+            <div id="applicationsList">
+                <!-- Applications will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Notices Section -->
+        <div id="notices" class="content-section">
+            <h4 class="mb-4">All Notices</h4>
+            <div id="dashboardNoticesList">
+                <!-- Dashboard notices will be loaded here -->
+            </div>
+        </div>
+
+        <!-- Placement Status Section -->
+        <div id="placement" class="content-section">
+            <h4 class="mb-4">Placement Status</h4>
+            <div id="placement-status">
+                <!-- Placement status will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        let studentData = null;
+        let applications = [];
+
+        // Load student data on page load
+        window.addEventListener('load', async () => {
+            await loadStudentData();
+            loadDashboardData();
+            loadPlacementStatus();
+        });
+
+        async function loadStudentData() {
+            try {
+                const response = await fetch('/api/student/profile');
+                if (response.ok) {
+                    studentData = await response.json();
+                    updateStudentInfo();
+                } else {
+                    window.location.href = '/login.html';
+                }
+            } catch (error) {
+                console.error('Error loading profile:', error);
+                window.location.href = '/login.html';
+            }
+        }
+
+        function updateStudentInfo() {
+            if (!studentData) return;
+
+            document.getElementById('studentName').textContent = `${studentData.first_name} ${studentData.last_name}`;
+            document.getElementById('rollNo').textContent = studentData.roll_no;
+            document.getElementById('profileStatus').textContent = studentData.profile_completed ? "Complete" : "Incomplete";
+            document.getElementById('profileStatus').className = studentData.profile_completed ? "badge bg-success" : "badge bg-warning";
+        }
+
+        async function loadDashboardData() {
+            await Promise.all([
+                loadCompanies(),
+                loadApplications(),
+                loadNotices(),
+                loadPlacementStatus()
+            ]);
+            updateDashboardStats();
+        }
+
+        async function loadCompanies() {
+            try {
+                const response = await fetch('/api/student/companies');
+                if (response.ok) {
+                    const companies = await response.json();
+                    displayCompanies(companies);
+                }
+            } catch (error) {
+                console.error('Error loading companies:', error);
+            }
+        }
+
+        function displayCompanies(companies) {
+            const container = document.getElementById('companiesList');
+            if (companies.length === 0) {
+                container.innerHTML = '<p class="text-muted">No companies scheduled currently.</p>';
+                return;
+            }
+
+            container.innerHTML = companies.map(company => {
+                const isApplied = applications.some(app => app.collaborate_id === company.collaborate_id);
+                const isEligible = company.is_eligible;
+
+                let statusHtml = '';
+                if (isApplied) {
+                    statusHtml = '<span class="badge bg-success">Applied</span>';
+                } else if (!isEligible) {
+                    statusHtml = `<span class="badge bg-danger" title="${company.ineligibility_reason}">Ineligible</span><br><small class="text-danger" style="font-size: 0.7rem;">${company.ineligibility_reason}</small>`;
+                } else {
+                    statusHtml = '<span class="badge bg-secondary">Not Applied</span>';
+                }
+
+                return `
+                    <div class="company-card ${isApplied ? 'applied' : ''} ${!isEligible && !isApplied ? 'opacity-75' : ''}">
+                        <div class="row align-items-center">
+                            <div class="col-md-8">
+                                <h6>${company.company_name}</h6>
+                                <p class="mb-1 text-muted">${company.job_role}</p>
+                                <small class="text-muted">Drive Date: ${new Date(company.drive_date).toLocaleDateString()}</small>
+                            </div>
+                            <div class="col-md-4 text-end">
+                                ${statusHtml}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function displayNotices(notices) {
+            const container = document.getElementById('dashboardNoticesList');
+            const allContainer = document.getElementById('allNoticesList');
+
+            if (!container) {
+                return;
+            }
+
+            if (notices.length === 0) {
+                const noNoticesHTML = '<p class="text-muted">No notices available.</p>';
+                container.innerHTML = noNoticesHTML;
+                if (allContainer) allContainer.innerHTML = noNoticesHTML;
+                return;
+            }
+
+            const noticesHTML = notices.map(notice => {
+                return `
+                <div class="notice-card ${notice.notice_type === 'Urgent' ? 'urgent' : ''}">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h6>${notice.title}</h6>
+                            <p class="mb-1">${notice.content}</p>
+                            <small class="text-muted">${new Date(notice.created_at).toLocaleDateString()}</small>
+                        </div>
+                        <span class="badge bg-${notice.notice_type === 'Urgent' ? 'danger' : 'primary'}">
+                            ${notice.notice_type}
+                        </span>
+                    </div>
+                </div>
+            `;
+            }).join('');
+
+            container.innerHTML = noticesHTML;
+            if (allContainer) allContainer.innerHTML = noticesHTML;
+        }
+
+        function loadPlacementStatus() {
+            // Use studentData instead of localStorage
+            const roll_no = studentData ? studentData.roll_no : localStorage.getItem("roll_no");
+
+            if (!roll_no) {
+                const container = document.getElementById("placement-status");
+                if (container) {
+                    container.innerHTML = "<p>Error: Student not logged properly.</p>";
+                }
+                return;
+            }
+
+            fetch(`/api/placements/status?t=${Date.now()}`)
+                .then(res => res.json())
+                .then(data => {
+                    const container = document.getElementById("placement-status");
+
+                    if (!data.length) {
+                        container.innerHTML = "<p>No placement records found.</p>";
+                        return;
+                    }
+
+                    // Filter records for current student only and remove duplicates
+                    const uniqueRecords = [];
+                    const seen = new Set();
+
+                    data.forEach(item => {
+                        // Only show records for current logged-in student
+                        if (item.roll_no == roll_no) {
+                            const key = `${item.company_name}-${item.job_role}-${item.package_lpa}`;
+                            if (!seen.has(key)) {
+                                seen.add(key);
+                                uniqueRecords.push(item);
+                            }
+                        }
+                    });
+
+                    if (uniqueRecords.length === 0) {
+                        container.innerHTML = "<p>No placement records found.</p>";
+                        return;
+                    }
+
+                    const html = uniqueRecords.map(item => `
+                <div class="status-card border rounded p-3 mb-3">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <h5 class="mb-2">${item.company_name}</h5>
+                            <p class="mb-1"><strong>Role:</strong> ${item.job_role || 'N/A'}</p>
+                            <p class="mb-1"><strong>Package:</strong> ${item.package_lpa || 'N/A'} LPA</p>
+                            <p class="mb-1"><strong>Placement Date:</strong> ${item.placement_date ? new Date(item.placement_date).toLocaleDateString() : 'N/A'}</p>
+                            <p class="mb-1">
+                                <strong>Status:</strong> 
+                                <span class="badge ${item.placement_status === 'Confirmed' ? 'bg-success' : 'bg-warning'}">
+                                    ${item.placement_status || 'Pending'}
+                                </span>
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            ${item.offer_letter_path ?
+                            `<button class="btn btn-primary btn-sm mt-3" onclick="viewOfferLetter('${item.offer_letter_path}')">
+                                    <i class="fas fa-file-pdf me-2"></i>View Offer Letter
+                                </button>` :
+                            '<span class="text-muted">No offer letter available</span>'
+                        }
+                        </div>
+                    </div>
+                </div>
+            `).join("");
+
+                    container.innerHTML = html;
+                })
+                .catch(err => {
+                    const container = document.getElementById("placement-status");
+                    if (container) {
+                        container.innerHTML = "<p>Error loading placement status.</p>";
+                    }
+                });
+        }
+
+        function viewOfferLetter(filePath) {
+            window.open(`/uploads/offer-letters/${filePath}`, '_blank');
+        }
+
+        async function loadApplications() {
+            try {
+                const response = await fetch('/api/student/applications');
+
+                if (response.ok) {
+                    applications = await response.json();
+                    displayApplications(applications);
+                } else {
+                }
+            } catch (error) {
+                console.error('Error loading applications:', error);
+            }
+        }
+
+        function displayApplications(applications) {
+            const container = document.getElementById('applicationsList');
+
+            if (applications.length === 0) {
+                container.innerHTML = '<p class="text-muted">No applications found.</p>';
+                return;
+            }
+
+            const applicationsHTML = applications.map(app => {
+                return `
+                <div class="company-card">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h6>${app.company_name || 'N/A'}</h6>
+                            <p class="mb-1 text-muted">${app.job_role || 'N/A'}</p>
+                            <small class="text-muted">Applied: ${new Date(app.application_date).toLocaleDateString()}</small>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <div class="mb-2">
+                                <span class="application-status status-${getStatusClass(app.aptitude_status)}">
+                                    Aptitude: ${app.aptitude_status || 'Applied'}
+                                </span>
+                            </div>
+                            <div class="mb-2">
+                                <span class="application-status status-${getStatusClass(app.technical_status)}">
+                                    Technical: ${app.technical_status || 'Pending'}
+                                </span>
+                            </div>
+                            <div>
+                                <span class="application-status status-${getStatusClass(app.hr_status)}">
+                                    HR: ${app.hr_status || 'Pending'}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            }).join('');
+
+            container.innerHTML = applicationsHTML;
+        }
+
+        function getStatusClass(status) {
+            switch (status) {
+                case 'Selected': return 'status-selected';
+                case 'Rejected': return 'status-rejected';
+                case 'Applied': return 'status-applied';
+                default: return 'status-pending';
+            }
+        }
+
+        async function loadNotices() {
+            try {
+                const response = await fetch('/api/student/notices');
+
+                if (response.ok) {
+                    const notices = await response.json();
+                    displayNotices(notices);
+                } else {
+                }
+            } catch (error) {
+                console.error('Error loading notices:', error);
+            }
+        }
+
+        function updateDashboardStats() {
+            const companiesCount = document.querySelectorAll('#companiesList .company-card').length;
+            const applicationsCount = document.querySelectorAll('#applicationsList .company-card').length;
+            const noticesCount = document.querySelectorAll('#dashboardNoticesList .notice-card').length;
+
+            document.getElementById('totalCompanies').textContent = companiesCount;
+            document.getElementById('totalApplications').textContent = applicationsCount;
+            document.getElementById('totalNotices').textContent = noticesCount;
+
+            const pendingCount = document.querySelectorAll('.status-pending').length;
+            document.getElementById('pendingApplications').textContent = pendingCount;
+        }
+
+        function showSection(sectionId, event) {
+            if (event) {
+                event.preventDefault();
+            }
+
+            // Hide all sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Show selected section
+            const selectedSection = document.getElementById(sectionId);
+            if (selectedSection) {
+                selectedSection.classList.add('active');
+                // Force visibility with multiple methods
+                selectedSection.style.display = 'block';
+                selectedSection.style.visibility = 'visible';
+                selectedSection.style.opacity = '1';
+                selectedSection.style.height = 'auto';
+
+                // Also force parent visibility
+                if (selectedSection.parentElement) {
+                    selectedSection.parentElement.style.display = 'block';
+                    selectedSection.parentElement.style.visibility = 'visible';
+                }
+
+                // Force a reflow
+                selectedSection.offsetHeight;
+            }
+
+            // Update sidebar
+            document.querySelectorAll('.sidebar-item').forEach(item => {
+                item.classList.remove('active');
+            });
+
+            // Find the clicked sidebar item and mark it active
+            if (event && event.target) {
+                event.target.classList.add('active');
+            }
+
+            // Load section-specific data
+            if (sectionId === 'profile') {
+                loadProfileSection();
+            } else if (sectionId === 'applications') {
+                loadApplications();
+            } else if (sectionId === 'companies') {
+                loadCompanies();
+            } else if (sectionId === 'notices') {
+                loadNotices();
+            } else if (sectionId === 'placement') {
+                loadPlacementStatus();
+            }
+        }
+
+        function loadProfileSection() {
+            if (!studentData) return;
+
+            const profileContent = document.getElementById('profileContent');
+            const profilePhoto = studentData.profile_photo ? `/uploads/${studentData.profile_photo}?t=${Date.now()}` : null;
+
+            profileContent.innerHTML = `
+                <div class="row">
+                    <div class="col-md-4 text-center">
+                        <div class="profile-photo-container mb-3 position-relative">
+                            ${profilePhoto ?
+                    `<img src="${profilePhoto}" class="profile-photo" id="profileImage" style="max-width: 150px; height: 150px; object-fit: cover; border-radius: 50%; cursor: pointer;" onclick="viewProfilePhoto()">
+                                <div class="camera-overlay" onclick="openGallery()">
+                                    <i class="fas fa-camera"></i>
+                                </div>` :
+                    `<div class="bg-secondary rounded-circle d-inline-flex align-items-center justify-content-center mb-3 position-relative" style="width: 150px; height: 150px; cursor: pointer;" onclick="openGallery()">
+                                    <i class="fas fa-user fa-3x text-white"></i>
+                                    <div class="camera-overlay">
+                                        <i class="fas fa-camera"></i>
+                                    </div>
+                                </div>`
+                }
+                            <input type="file" id="profilePhotoInput" accept="image/*" style="display: none;" onchange="handleProfilePhotoSelect(event)">
+                        </div>
+                        <h5>${studentData.first_name} ${studentData.last_name}</h5>
+                        <p class="text-muted">Roll No: ${studentData.roll_no}</p>
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-primary btn-sm" onclick="window.location.href='profile-update.html'">
+                                <i class="fas fa-edit me-1"></i>Edit Profile
+                            </button>
+                            <button class="btn btn-info btn-sm" onclick="viewProfilePhoto()">
+                                <i class="fas fa-eye me-1"></i>View Photo
+                            </button>
+                            <button class="btn btn-success btn-sm" onclick="openGallery()">
+                                <i class="fas fa-camera me-1"></i>Upload Photo
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-md-8">
+                        <h6>Personal Information</h6>
+                        <table class="table table-sm">
+                            <tr><td>Email:</td><td>${studentData.email}</td></tr>
+                            <tr><td>Phone:</td><td>${studentData.phone || 'N/A'}</td></tr>
+                            <tr><td>Gender:</td><td>${studentData.gender || 'N/A'}</td></tr>
+                            <tr><td>Date of Birth:</td><td>${studentData.date_of_birth || 'N/A'}</td></tr>
+                        </table>
+                        
+                        <h6>Academic Information</h6>
+                        <table class="table table-sm">
+                            <tr><td>SSC:</td><td>${studentData.ssc_percentage}% (${studentData.ssc_year})</td></tr>
+                            <tr><td>HSC:</td><td>${studentData.hsc_percentage}% (${studentData.hsc_year})</td></tr>
+                            <tr><td>Graduation:</td><td>${studentData.graduation_cgpa} CGPA (${studentData.graduation_year})</td></tr>
+                            <tr><td>Branch:</td><td>${studentData.graduation_branch}</td></tr>
+                            <tr><td>Backlogs:</td><td>${studentData.backlogs || 0}</td></tr>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function openGallery() {
+            document.getElementById('profilePhotoInput').click();
+        }
+
+        function handleProfilePhotoSelect(event) {
+            const file = event.target.files[0];
+            if (file && file.type.startsWith('image/')) {
+                // Show loading indicator
+                showLoadingIndicator();
+
+                const formData = new FormData();
+                formData.append('profile_photo', file);
+
+                fetch('/api/student/upload-profile-photo', {
+                    method: 'POST',
+                    body: formData
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        hideLoadingIndicator();
+                        if (data.success) {
+                            // Reload student data to get updated profile photo
+                            loadStudentData();
+                            showSuccessMessage('Profile photo updated successfully!');
+                        } else {
+                            showErrorMessage('Failed to update profile photo. Please try again.');
+                        }
+                    })
+                    .catch(error => {
+                        hideLoadingIndicator();
+                        console.error('Error uploading profile photo:', error);
+                        showErrorMessage('Error uploading profile photo. Please try again.');
+                    });
+            } else {
+                showErrorMessage('Please select a valid image file.');
+            }
+        }
+
+        function showLoadingIndicator() {
+            const loadingHtml = `
+                <div class="loading-overlay position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center" style="background: rgba(0,0,0,0.5); z-index: 9999;">
+                    <div class="bg-white p-4 rounded text-center">
+                        <div class="spinner-border text-primary mb-3" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p>Uploading profile photo...</p>
+                    </div>
+                </div>
+            `;
+            document.body.insertAdjacentHTML('beforeend', loadingHtml);
+        }
+
+        function hideLoadingIndicator() {
+            const loadingOverlay = document.querySelector('.loading-overlay');
+            if (loadingOverlay) {
+                loadingOverlay.remove();
+            }
+        }
+
+        function showSuccessMessage(message) {
+            const alertHtml = `
+                <div class="alert alert-success alert-dismissible fade show position-fixed top-0 end-0 m-3" style="z-index: 9999;" role="alert">
+                    <i class="fas fa-check-circle me-2"></i>${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+            document.body.insertAdjacentHTML('beforeend', alertHtml);
+
+            // Auto-remove after 3 seconds
+            setTimeout(() => {
+                const alert = document.querySelector('.alert-success');
+                if (alert) alert.remove();
+            }, 3000);
+        }
+
+        function showErrorMessage(message) {
+            const alertHtml = `
+                <div class="alert alert-danger alert-dismissible fade show position-fixed top-0 end-0 m-3" style="z-index: 9999;" role="alert">
+                    <i class="fas fa-exclamation-triangle me-2"></i>${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+            document.body.insertAdjacentHTML('beforeend', alertHtml);
+
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                const alert = document.querySelector('.alert-danger');
+                if (alert) alert.remove();
+            }, 5000);
+        }
+
+        function viewProfilePhoto() {
+            if (!studentData || !studentData.profile_photo) return;
+
+            const photoUrl = `/uploads/${studentData.profile_photo}`;
+            const modal = document.createElement('div');
+            modal.className = 'modal fade';
+            modal.innerHTML = `
+                <div class="modal-dialog modal-lg modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Profile Photo</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body text-center">
+                            <img src="${photoUrl}" class="img-fluid" style="max-height: 500px;" alt="Profile Photo">
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(modal);
+            const bsModal = new bootstrap.Modal(modal);
+            bsModal.show();
+
+            modal.addEventListener('hidden.bs.modal', () => {
+                document.body.removeChild(modal);
+            });
+        }
+
+        function changePassword() {
+            window.location.href = '/change-password.html';
+        }
+
+        async function completeProfile() {
+            try {
+                const response = await fetch('/api/student/complete-profile', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showAlert('Profile marked as completed! You can now apply for drives.', 'success');
+
+                    // Update profile status display
+                    document.getElementById('profileStatus').textContent = 'Complete';
+                    document.getElementById('profileStatus').className = 'badge bg-success';
+
+                    // Update student data
+                    if (studentData) {
+                        studentData.profile_completed = true;
+                    }
+
+                    // Reload applications to check auto-apply
+                    setTimeout(() => {
+                        loadApplications();
+                    }, 1000);
+                } else {
+                    showAlert(data.message || 'Failed to complete profile. Please try again.');
+                }
+            } catch (error) {
+                showAlert('Network error. Please try again.');
+            }
+        }
+
+        function logout() {
+            fetch('/api/logout').then(() => window.location.href = '/login.html');
+        }
+    </script>
+</body>
+
+</html>

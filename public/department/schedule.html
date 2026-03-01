@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Schedule Drives - TPO Cell ERP System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            margin: 0;
+            padding: 0;
+        }
+
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1000;
+            color: white;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar.active {
+            transform: translateX(0);
+        }
+
+        .hamburger-menu {
+            display: block;
+            position: fixed;
+            top: 15px;
+            left: 20px;
+            z-index: 1001;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: opacity 0.3s ease;
+        }
+
+        .hamburger-menu.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .sidebar a {
+            color: #ddd;
+            display: block;
+            padding: 12px 20px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+        }
+
+        .sidebar-header {
+            padding: 15px 10px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+        }
+
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+
+        .sidebar-item {
+            padding: 12px 20px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            display: block;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-item:hover,
+        .sidebar-item.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-left-color: white;
+        }
+
+        .main-content {
+            margin-left: 0;
+            padding: 70px 20px 20px 20px;
+            transition: margin-left 0.3s ease;
+        }
+
+        .main-content.sidebar-active {
+            margin-left: 250px;
+        }
+
+        .top-header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .drive-table {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .drive-table table {
+            margin: 0;
+        }
+
+        .drive-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+            border: none;
+            padding: 15px 12px;
+        }
+
+        .drive-table td {
+            padding: 12px;
+            vertical-align: middle;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .drive-table tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .action-buttons {
+            white-space: nowrap;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .btn-schedule {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-schedule:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .modal-content {
+            border-radius: 15px;
+            border: none;
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px 15px 0 0;
+        }
+
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+
+        .alert {
+            border-radius: 10px;
+            border: none;
+        }
+
+        .screen-logo {
+            position: fixed;
+            top: 5px;
+            right: 20px;
+            width: 200px;
+            height: 60px;
+            background: white;
+            padding: 8px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+            z-index: 1002;
+        }
+
+        .screen-logo img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- HAMBURGER MENU -->
+    <button class="hamburger-menu" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- College Logo in Screen Corner -->
+    <div class="screen-logo">
+        <img width="200" height="50"
+            src="https://garwarecollege.mespune.in/wp-content/uploads/2024/10/Abasaheb-Garware-College-logo-01.png"
+            alt="MES Abasaheb Garware College, Pune" style="object-fit: contain;">
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <img src="https://garwarecollege.mespune.in/wp-content/uploads/2024/10/Abasaheb-Garware-College-logo-01.png"
+                alt="MES Abasaheb Garware College, Pune"
+                style="width: 95%; height: auto; max-width: 220px; background: white; padding: 10px; border-radius: 8px; box-sizing: border-box;">
+            <button class="sidebar-toggle" onclick="toggleSidebar()"
+                style="position: absolute; top: 5px; right: 5px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; color: white; padding: 8px 12px; border-radius: 5px; cursor: pointer; font-size: 16px; z-index: 1002;">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+        <div class="sidebar-menu">
+            <a href="dashboard.html" class="sidebar-item">
+                <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+            </a>
+            <a href="companies.html" class="sidebar-item">
+                <i class="fas fa-building me-2"></i>Manage Companies
+            </a>
+            <a href="#" class="sidebar-item active">
+                <i class="fas fa-calendar me-2"></i>Schedule Drives
+            </a>
+            <a href="notices.html" class="sidebar-item">
+                <i class="fas fa-bell me-2"></i>Manage Notices
+            </a>
+            <a href="applications.html" class="sidebar-item">
+                <i class="fas fa-file-alt me-2"></i>Student Applications
+            </a>
+            <a href="results.html" class="sidebar-item">
+                <i class="fas fa-clipboard-check me-2"></i>Enter Results
+            </a>
+            <a href="placements.html" class="sidebar-item">
+                <i class="fas fa-trophy me-2"></i>Confirm Placements
+            </a>
+            <a href="reports.html" class="sidebar-item">
+                <i class="fas fa-chart-bar me-2"></i>Reports
+            </a>
+            <a href="../change-password.html" class="sidebar-item">
+                <i class="fas fa-key me-2"></i>Change Password
+            </a>
+            <a href="#" class="sidebar-item" onclick="logout()">
+                <i class="fas fa-sign-out-alt me-2"></i>Logout
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Header -->
+        <div class="top-header">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h2>Schedule Placement Drives</h2>
+                    <p class="text-muted mb-0">Manage placement drives and eligibility criteria</p>
+                </div>
+                <div class="col-md-6 text-end">
+                    <button class="btn btn-primary btn-schedule" data-bs-toggle="modal"
+                        data-bs-target="#scheduleDriveModal">
+                        <i class="fas fa-plus me-2"></i>Schedule New Drive
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="alert-container" class="position-fixed top-0 end-0 p-3" style="z-index: 1050;"></div>
+
+        <!-- Drives Table -->
+        <div class="drive-table">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Company Id</th>
+                        <th>Company Name</th>
+                        <th>Job Description</th>
+                        <th>Venue</th>
+                        <th>Drive Date</th>
+                        <th>Application End Date</th>
+                        <th>Actions</th>
+                        <th>Application Status</th>
+                    </tr>
+                </thead>
+                <tbody id="drivesTableBody">
+                    <!-- Drives will be loaded here -->
+                </tbody>
+            </table>
+            <div id="noDrivesMessage" class="text-center py-5" style="display: none;">
+                <i class="fas fa-calendar fa-4x text-muted mb-3"></i>
+                <h4 class="text-muted">No Drives Scheduled</h4>
+                <p class="text-muted">Start by scheduling your first placement drive using "Schedule New Drive" button
+                    above.</p>
+                <button class="btn btn-primary" onclick="createTestDrive()">
+                    <i class="fas fa-plus me-2"></i>Create Test Drive
+                </button>
+            </div>
+        </div>
+
+
+
+        <!-- Schedule Drive Modal -->
+        <div class="modal fade" id="scheduleDriveModal" tabindex="-1">
+            <div class="modal-dialog modal-xl">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title"><i class="fas fa-calendar-plus me-2"></i>Schedule Placement Drive</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="driveForm">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-floating mb-3">
+                                        <select class="form-select" id="company_id" required>
+                                            <option value="">Select Company</option>
+                                        </select>
+                                        <label for="company_id">Company *</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-floating mb-3">
+                                        <input type="text" class="form-control" id="academic_year"
+                                            placeholder="Academic Year" required>
+                                        <label for="academic_year">Academic Year *</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-floating mb-3">
+                                        <input type="text" class="form-control" id="job_role" placeholder="Job Role"
+                                            required>
+                                        <label for="job_role">Job Role *</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-floating mb-3">
+                                        <input type="number" step="0.01" class="form-control" id="package_lpa"
+                                            placeholder="Package (LPA)">
+                                        <label for="package_lpa">Package (LPA)</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-floating mb-3">
+                                <textarea class="form-control" id="job_description" placeholder="Job Description"
+                                    style="height: 100px" required></textarea>
+                                <label for="job_description">Job Description *</label>
+                            </div>
+
+                            <div class="form-floating mb-3">
+                                <textarea class="form-control" id="eligibility_criteria"
+                                    placeholder="Eligibility Criteria" style="height: 80px"></textarea>
+                                <label for="eligibility_criteria">Eligibility Criteria</label>
+                            </div>
+
+                            <h6 class="text-primary mb-3">Academic Requirements</h6>
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <div class="form-floating mb-3">
+                                        <input type="number" step="0.01" class="form-control" id="ssc_min_percentage"
+                                            placeholder="SSC %" min="0" max="100">
+                                        <label for="ssc_min_percentage">Min SSC %</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-floating mb-3">
+                                        <input type="number" step="0.01" class="form-control" id="hsc_min_percentage"
+                                            placeholder="HSC %" min="0" max="100">
+                                        <label for="hsc_min_percentage">Min HSC %</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-floating mb-3">
+                                        <input type="number" step="0.01" class="form-control" id="cgpa_min"
+                                            placeholder="CGPA" min="0" max="10">
+                                        <label for="cgpa_min">Min CGPA</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-floating mb-3">
+                                        <input type="number" class="form-control" id="max_backlogs"
+                                            placeholder="Max Backlogs" min="0">
+                                        <label for="max_backlogs">Max Backlogs</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <div class="form-floating mb-3">
+                                        <input type="number" step="0.01" class="form-control" id="stipend"
+                                            placeholder="Stipend">
+                                        <label for="stipend">Stipend (Internship)</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-floating mb-3">
+                                        <input type="date" class="form-control" id="drive_date" required>
+                                        <label for="drive_date">Drive Date *</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-floating mb-3">
+                                        <input type="date" class="form-control" id="last_date_to_apply" required>
+                                        <label for="last_date_to_apply">Last Date to Apply *</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-floating mb-3">
+                                        <input type="text" class="form-control" id="venue" placeholder="Venue">
+                                        <label for="venue">Venue</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-primary" id="saveDriveBtn">
+                            <span class="button-text"><i class="fas fa-save me-2"></i>Schedule Drive</span>
+                            <span class="loading-spinner" style="display: none;">
+                                <span class="spinner-border spinner-border-sm me-2"></span>Scheduling...
+                            </span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bootstrap JS -->
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+        <script>
+            let isEdit = false;
+            let editId = null;
+
+            // Check authentication on page load
+            window.addEventListener('load', async () => {
+                try {
+                    // Check if user is authenticated and is department
+                    const response = await fetch('/api/department/profile');
+                    if (!response.ok) {
+                        window.location.href = '/login.html';
+                        return;
+                    }
+
+                    // Load data only if authenticated
+                    await loadCompanies();
+                    await loadDrives();
+                } catch (error) {
+                    console.error('Authentication check failed:', error);
+                    window.location.href = '/login.html';
+                }
+            });
+
+            async function loadCompanies() {
+                try {
+                    const response = await fetch('/api/department/companies');
+                    if (response.ok) {
+                        const companies = await response.json();
+                        const select = document.getElementById('company_id');
+
+                        select.innerHTML = '<option value="">Select Company</option>' +
+                            companies.map(company =>
+                                `<option value="${company.company_id}">${company.company_name}</option>`
+                            ).join('');
+                    } else {
+                        console.error('Failed to load companies');
+                        showAlert('Failed to load companies. Please refresh the page.', 'danger');
+                    }
+                } catch (error) {
+                    console.error('Error loading companies:', error);
+                    showAlert('Network error while loading companies. Please check your connection.', 'danger');
+                }
+            }
+
+            async function loadDrives() {
+                try {
+                    const response = await fetch('/api/department/drives');
+                    if (response.ok) {
+                        const drives = await response.json();
+                        displayDrives(drives);
+                    } else {
+                        window.location.href = '/login.html';
+                    }
+                } catch (error) {
+                    console.error('Error loading drives:', error);
+                    showAlert('Error loading drives. Please try again.');
+                }
+            }
+
+            function displayDrives(drives) {
+                const container = document.getElementById('drivesTableBody');
+                const noMessage = document.getElementById('noDrivesMessage');
+
+                container.innerHTML = "";
+
+                if (!drives || drives.length === 0) {
+                    noMessage.style.display = 'block';
+                    return;
+                }
+
+                noMessage.style.display = 'none';
+
+                drives.forEach(drive => {
+                    const row = document.createElement("tr");
+
+                    row.innerHTML = `
+                    <td>${drive.company_id}</td>
+                    <td>${escapeHTML(drive.company_name)}</td>
+                    <td>${escapeHTML(drive.job_description)}</td>
+                    <td>${escapeHTML(drive.venue || 'TBD')}</td>
+                    <td>${new Date(drive.drive_date).toLocaleDateString()}</td>
+                    <td>${new Date(drive.last_date_to_apply).toLocaleDateString()}</td>
+                    <td>
+                        <button class="btn btn-sm btn-warning" onclick="editDrive(${drive.collaborate_id})">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteDrive(${drive.collaborate_id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                    <td>
+                        ${new Date(drive.last_date_to_apply) > new Date()
+                            ? '<span class="badge bg-success">Applications Open</span>'
+                            : '<span class="badge bg-danger">Applications Closed</span>'}
+                    </td>
+                `;
+
+                    container.appendChild(row);
+                });
+            }
+
+            // Helper function to escape HTML
+            function escapeHTML(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            // Test drive creation function
+            async function createTestDrive() {
+                try {
+                    const testDrive = {
+                        company_id: 1, // Assuming company with ID 1 exists
+                        academic_year: '2024-2025',
+                        job_role: 'Software Engineer',
+                        job_description: 'Test drive for software engineer position',
+                        eligibility_criteria: 'BE/BTech with 60%+',
+                        drive_date: '2024-12-25',
+                        last_date_to_apply: '2024-12-20'
+                    };
+
+                    const response = await fetch('/api/department/schedule', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(testDrive)
+                    });
+
+                    if (response.ok) {
+                        showAlert('Test drive created successfully!', 'success');
+                        loadDrives(); // Reload the drives list
+                    } else {
+                        const error = await response.json();
+                        showAlert('Failed to create test drive: ' + error.message, 'danger');
+                    }
+                } catch (error) {
+                    showAlert('Error creating test drive: ' + error.message, 'danger');
+                }
+            }
+
+            function showAlert(message, type = 'success') {
+                const alertContainer = document.getElementById('alert-container');
+                const alert = document.createElement('div');
+                alert.className = `alert alert-${type} alert-dismissible fade show`;
+                alert.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'} me-2"></i>
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+                alertContainer.appendChild(alert);
+
+                setTimeout(() => {
+                    if (alert.parentNode) {
+                        alert.remove();
+                    }
+                }, 5000);
+            }
+
+            function setLoading(loading) {
+                const buttonText = document.querySelector('.button-text');
+                const loadingSpinner = document.querySelector('.loading-spinner');
+                const submitButton = document.querySelector('.modal-footer .btn-primary');
+
+                if (!buttonText || !loadingSpinner || !submitButton) {
+                    console.warn('Loading elements not found, skipping setLoading');
+                    return;
+                }
+
+                if (loading) {
+                    buttonText.style.display = 'none';
+                    loadingSpinner.style.display = 'inline';
+                    submitButton.disabled = true;
+                } else {
+                    buttonText.style.display = 'inline';
+                    loadingSpinner.style.display = 'none';
+                    submitButton.disabled = false;
+                }
+            }
+
+            async function saveDrive() {
+                const form = document.getElementById('driveForm');
+                if (!form.checkValidity()) {
+                    form.reportValidity();
+                    return;
+                }
+
+                setLoading(true);
+
+                const formData = {
+                    company_id: document.getElementById('company_id').value,
+                    academic_year: document.getElementById('academic_year').value,
+                    job_role: document.getElementById('job_role').value,
+                    job_description: document.getElementById('job_description').value,
+                    eligibility_criteria: document.getElementById('eligibility_criteria').value,
+                    ssc_min_percentage: document.getElementById('ssc_min_percentage').value || null,
+                    hsc_min_percentage: document.getElementById('hsc_min_percentage').value || null,
+                    cgpa_min: document.getElementById('cgpa_min').value || null,
+                    max_backlogs: document.getElementById('max_backlogs').value || null,
+                    package_lpa: document.getElementById('package_lpa').value || null,
+                    stipend: document.getElementById('stipend').value || null,
+                    drive_date: document.getElementById('drive_date').value,
+                    last_date_to_apply: document.getElementById('last_date_to_apply').value,
+                    venue: document.getElementById('venue').value || null
+                };
+
+                try {
+                    let response;
+                    if (isEdit) {
+                        // Update existing drive
+                        response = await fetch(`/api/department/drive/${editId}`, {
+                            method: 'PUT',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify(formData)
+                        });
+                    } else {
+                        // Create new drive
+                        response = await fetch('/api/department/schedule', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify(formData)
+                        });
+                    }
+
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        showAlert(isEdit ? 'Drive updated successfully!' : 'Drive scheduled successfully!', 'success');
+
+                        // Close modal and reset form
+                        const modal = bootstrap.Modal.getInstance(document.getElementById('scheduleDriveModal'));
+                        modal.hide();
+                        resetDriveForm();
+
+                        // Reload drives list
+                        loadDrives();
+                    } else {
+                        showAlert(data.message || `Failed to ${isEdit ? 'update' : 'schedule'} drive. Please try again.`);
+                    }
+                } catch (error) {
+                    showAlert('Network error. Please check your connection and try again.');
+                } finally {
+                    setLoading(false);
+                }
+            }
+
+            function editDrive(driveId) {
+                // Load drive data and populate form
+                loadDriveData(driveId);
+            }
+
+            async function loadDriveData(driveId) {
+                try {
+                    const response = await fetch(`/api/department/drive/${driveId}`);
+
+                    if (response.ok) {
+                        const drive = await response.json();
+
+                        // Populate form with drive data
+                        document.getElementById('company_id').value = drive.company_id || '';
+                        document.getElementById('academic_year').value = drive.academic_year || '';
+                        document.getElementById('job_role').value = drive.job_role || '';
+                        document.getElementById('package_lpa').value = drive.package_lpa || '';
+                        document.getElementById('job_description').value = drive.job_description || '';
+                        document.getElementById('eligibility_criteria').value = drive.eligibility_criteria || '';
+                        document.getElementById('ssc_min_percentage').value = drive.ssc_min_percentage || '';
+                        document.getElementById('hsc_min_percentage').value = drive.hsc_min_percentage || '';
+                        document.getElementById('cgpa_min').value = drive.cgpa_min || '';
+                        document.getElementById('max_backlogs').value = drive.max_backlogs || '';
+                        document.getElementById('stipend').value = drive.stipend || '';
+                        document.getElementById('drive_date').value = (drive.drive_date && drive.drive_date !== null) ? drive.drive_date.split('T')[0] : '';
+                        document.getElementById('last_date_to_apply').value = (drive.last_date_to_apply && drive.last_date_to_apply !== null) ? drive.last_date_to_apply.split('T')[0] : '';
+                        document.getElementById('venue').value = drive.venue || '';
+
+                        // Set edit mode
+                        isEdit = true;
+                        editId = driveId;
+
+                        // Change modal title and button
+                        document.querySelector('#scheduleDriveModal .modal-title').textContent = 'Edit Drive';
+                        const updateBtn = document.getElementById('saveDriveBtn');
+                        updateBtn.textContent = 'Save';
+
+                        // Show modal
+                        const modalElement = document.getElementById('scheduleDriveModal');
+
+                        const modal = new bootstrap.Modal(modalElement);
+                        modal.show();
+
+                    } else {
+                        const errorData = await response.json();
+                        showAlert(errorData.message || 'Failed to load drive data', 'danger');
+                    }
+                } catch (error) {
+                    console.error('Error in loadDriveData:', error);
+                    showAlert('Network error. Please try again.', 'danger');
+                }
+            }
+
+            async function updateDrive(driveId) {
+                const form = document.getElementById('driveForm');
+                if (!form.checkValidity()) {
+                    form.reportValidity();
+                    return;
+                }
+
+                setLoading(true);
+
+                const formData = {
+                    company_id: document.getElementById('company_id').value,
+                    academic_year: document.getElementById('academic_year').value,
+                    job_role: document.getElementById('job_role').value,
+                    package_lpa: document.getElementById('package_lpa').value || null,
+                    job_description: document.getElementById('job_description').value,
+                    eligibility_criteria: document.getElementById('eligibility_criteria').value || null,
+                    ssc_min_percentage: document.getElementById('ssc_min_percentage').value || null,
+                    hsc_min_percentage: document.getElementById('hsc_min_percentage').value || null,
+                    cgpa_min: document.getElementById('cgpa_min').value || null,
+                    max_backlogs: document.getElementById('max_backlogs').value || null,
+                    stipend: document.getElementById('stipend').value || null,
+                    drive_date: document.getElementById('drive_date').value,
+                    last_date_to_apply: document.getElementById('last_date_to_apply').value,
+                    venue: document.getElementById('venue').value || null
+                };
+
+                try {
+                    const response = await fetch(`/api/department/drive/${driveId}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(formData)
+                    });
+
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        showAlert('Drive updated successfully!', 'success');
+
+                        // Close modal and reset form
+                        const modal = bootstrap.Modal.getInstance(document.getElementById('scheduleDriveModal'));
+                        modal.hide();
+                        resetDriveForm();
+
+                        // Reload drives list
+                        loadDrives();
+                    } else {
+                        showAlert(data.message || 'Failed to update drive. Please try again.');
+                    }
+                } catch (error) {
+                    showAlert('Network error. Please check your connection and try again.');
+                } finally {
+                    setLoading(false);
+                }
+            }
+
+            function resetDriveForm() {
+                const form = document.getElementById('driveForm');
+                form.reset();
+
+                // Reset edit mode
+                isEdit = false;
+                editId = null;
+
+                // Reset modal title and button
+                document.querySelector('#scheduleDriveModal .modal-title').textContent = 'Schedule Placement Drive';
+                const saveBtn = document.getElementById('saveDriveBtn');
+                saveBtn.textContent = 'Schedule Drive';
+            }
+
+            async function deleteDrive(driveId) {
+                if (!confirm('Are you sure you want to delete this drive? This action cannot be undone.')) {
+                    return;
+                }
+
+                try {
+                    const response = await fetch(`/api/department/drive/${driveId}`, {
+                        method: 'DELETE'
+                    });
+
+                    if (response.ok) {
+                        showAlert('Drive deleted successfully!', 'success');
+                        loadDrives();
+                    } else {
+                        const error = await response.json();
+                        showAlert('Failed to delete drive: ' + error.message, 'danger');
+                    }
+                } catch (error) {
+                    showAlert('Error deleting drive: ' + error.message, 'danger');
+                }
+            }
+
+            function viewApplications(driveId) {
+                // Redirect to applications page with drive filter
+                window.location.href = `applications.html?drive_id=${driveId}`;
+            }
+
+            /* ---------- SIDEBAR TOGGLE ---------- */
+            function toggleSidebar() {
+                const sidebar = document.querySelector('.sidebar');
+                const mainContent = document.querySelector('.main-content');
+                const hamburgerMenu = document.querySelector('.hamburger-menu');
+
+                sidebar.classList.toggle('active');
+                mainContent.classList.toggle('sidebar-active');
+
+                // Hide hamburger menu when sidebar is open
+                if (sidebar.classList.contains('active')) {
+                    hamburgerMenu.style.display = 'none';
+                } else {
+                    hamburgerMenu.style.display = 'block';
+                }
+            }
+
+            function logout() {
+                if (confirm('Are you sure you want to logout?')) {
+                    window.location.href = '../login.html';
+                }
+            }
+
+            function resetDriveForm() {
+                document.getElementById('driveForm').reset();
+                isEdit = false;
+                editId = null;
+                document.querySelector('#scheduleDriveModal .modal-title').textContent = 'Schedule New Drive';
+                document.getElementById('saveDriveBtn').innerHTML = '<i class="fas fa-save me-2"></i>Schedule Drive';
+            }
+
+            /* ---------- CLOSE SIDEBAR WHEN CLICKING OUTSIDE ---------- */
+            document.addEventListener('click', function (event) {
+                const sidebar = document.querySelector('.sidebar');
+                const hamburger = document.querySelector('.hamburger-menu');
+                const mainContent = document.querySelector('.main-content');
+
+                if (!sidebar.contains(event.target) && !hamburger.contains(event.target)) {
+                    sidebar.classList.remove('active');
+                    mainContent.classList.remove('sidebar-active');
+                    hamburger.classList.remove('hidden'); // Show hamburger when sidebar closes
+                }
+            });
+
+            async function logout() {
+                if (confirm('Are you sure you want to logout?')) {
+                    try {
+                        await fetch('/api/logout', { method: 'POST' });
+                        window.location.href = '/login.html';
+                    } catch (error) {
+                        window.location.href = '/login.html';
+                    }
+                }
+            }
+
+            // Set minimum dates to today
+            document.getElementById('drive_date').min = new Date().toISOString().split('T')[0];
+            document.getElementById('last_date_to_apply').min = new Date().toISOString().split('T')[0];
+
+            // Set default academic year
+            const currentYear = new Date().getFullYear();
+            const nextYear = currentYear + 1;
+            document.getElementById('academic_year').value = `${currentYear}-${nextYear}`;
+
+            // Form validation
+            document.getElementById('ssc_min_percentage').addEventListener('input', function () {
+                if (this.value > 100) this.value = 100;
+                if (this.value < 0) this.value = 0;
+            });
+
+            document.getElementById('hsc_min_percentage').addEventListener('input', function () {
+                if (this.value > 100) this.value = 100;
+                if (this.value < 0) this.value = 0;
+            });
+
+            document.getElementById('cgpa_min').addEventListener('input', function () {
+                if (this.value > 10) this.value = 10;
+                if (this.value < 0) this.value = 0;
+            });
+
+            document.getElementById('max_backlogs').addEventListener('input', function () {
+                if (this.value < 0) this.value = 0;
+            });
+
+            // Add initial event listener for save button
+            document.getElementById('saveDriveBtn').addEventListener('click', saveDrive);
+        </script>
+</body>
+
+</html>

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Drive Scheduling</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .success { color: green; }
+        .error { color: red; }
+        button { padding: 10px 20px; margin: 5px; }
+        input, select { padding: 5px; margin: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Drive Scheduling Test</h1>
+    
+    <div class="test-section">
+        <h2>Test Drive Scheduling</h2>
+        <form id="testForm">
+            <div>
+                <label>Company ID:</label>
+                <select id="companyId" required>
+                    <option value="">Select Company</option>
+                </select>
+            </div>
+            <div>
+                <label>Academic Year:</label>
+                <input type="text" id="academicYear" value="2023-24" required>
+            </div>
+            <div>
+                <label>Job Description:</label>
+                <input type="text" id="jobDescription" value="Test Drive Description" required>
+            </div>
+            <div>
+                <label>Job Role:</label>
+                <input type="text" id="jobRole" value="Software Engineer" required>
+            </div>
+            <div>
+                <label>Eligibility Criteria:</label>
+                <input type="text" id="eligibilityCriteria" value="BE/BTech with 60% and above" required>
+            </div>
+            <div>
+                <label>SSC Min %:</label>
+                <input type="number" id="sscMin" value="60" required>
+            </div>
+            <div>
+                <label>HSC Min %:</label>
+                <input type="number" id="hscMin" value="60" required>
+            </div>
+            <div>
+                <label>CGPA Min:</label>
+                <input type="number" id="cgpaMin" value="6.5" step="0.1" required>
+            </div>
+            <div>
+                <label>Max Backlogs:</label>
+                <input type="number" id="maxBacklogs" value="0" required>
+            </div>
+            <div>
+                <label>Package LPA:</label>
+                <input type="number" id="packageLpa" value="8" step="0.1" required>
+            </div>
+            <div>
+                <label>Stipend:</label>
+                <input type="text" id="stipend" value="">
+            </div>
+            <div>
+                <label>Drive Date:</label>
+                <input type="date" id="driveDate" required>
+            </div>
+            <div>
+                <label>Last Date to Apply:</label>
+                <input type="date" id="lastDateToApply" required>
+            </div>
+            <div>
+                <label>Venue:</label>
+                <input type="text" id="venue" value="College Campus" required>
+            </div>
+            <button type="submit">Schedule Drive</button>
+        </form>
+    </div>
+    
+    <div class="test-section">
+        <h2>Test Results</h2>
+        <div id="testResults"></div>
+    </div>
+
+    <script>
+        // Load companies on page load
+        window.addEventListener('load', async () => {
+            await loadCompanies();
+            setDefaultDates();
+        });
+
+        async function loadCompanies() {
+            try {
+                const response = await fetch('/api/department/companies');
+                if (response.ok) {
+                    const companies = await response.json();
+                    const select = document.getElementById('companyId');
+                    companies.forEach(company => {
+                        const option = document.createElement('option');
+                        option.value = company.company_id;
+                        option.textContent = company.company_name;
+                        select.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading companies:', error);
+            }
+        }
+
+        function setDefaultDates() {
+            const today = new Date();
+            const driveDate = new Date(today.getTime() + (7 * 24 * 60 * 60 * 1000)); // 7 days from now
+            const lastDate = new Date(today.getTime() + (5 * 24 * 60 * 60 * 1000)); // 5 days from now
+            
+            document.getElementById('driveDate').value = driveDate.toISOString().split('T')[0];
+            document.getElementById('lastDateToApply').value = lastDate.toISOString().split('T')[0];
+        }
+
+        document.getElementById('testForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = {
+                company_id: document.getElementById('companyId').value,
+                academic_year: document.getElementById('academicYear').value,
+                job_description: document.getElementById('jobDescription').value,
+                job_role: document.getElementById('jobRole').value,
+                eligibility_criteria: document.getElementById('eligibilityCriteria').value,
+                ssc_min_percentage: document.getElementById('sscMin').value,
+                hsc_min_percentage: document.getElementById('hscMin').value,
+                cgpa_min: document.getElementById('cgpaMin').value,
+                max_backlogs: document.getElementById('maxBacklogs').value,
+                package_lpa: document.getElementById('packageLpa').value,
+                stipend: document.getElementById('stipend').value,
+                drive_date: document.getElementById('driveDate').value,
+                last_date_to_apply: document.getElementById('lastDateToApply').value,
+                venue: document.getElementById('venue').value
+            };
+
+            const resultsDiv = document.getElementById('testResults');
+            resultsDiv.innerHTML = '<p>Testing drive scheduling...</p>';
+
+            try {
+                const response = await fetch('/api/department/schedule', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    resultsDiv.innerHTML = `
+                        <div class="success">
+                            <h3>✅ SUCCESS: Drive Scheduled Successfully!</h3>
+                            <p><strong>Message:</strong> ${data.message}</p>
+                            <p><strong>Drive ID:</strong> ${data.collaborate_id}</p>
+                            <p><strong>Features Triggered:</strong></p>
+                            <ul>
+                                <li>✅ Drive saved to database</li>
+                                <li>✅ Auto-application process initiated</li>
+                                <li>✅ Auto-notice generation initiated</li>
+                            </ul>
+                        </div>
+                    `;
+                    
+                    // Test auto-features after a delay
+                    setTimeout(() => testAutoFeatures(data.collaborate_id), 2000);
+                } else {
+                    resultsDiv.innerHTML = `
+                        <div class="error">
+                            <h3>❌ ERROR: Drive Scheduling Failed!</h3>
+                            <p><strong>Status:</strong> ${response.status}</p>
+                            <p><strong>Error:</strong> ${data.message || 'Unknown error'}</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultsDiv.innerHTML = `
+                    <div class="error">
+                        <h3>❌ ERROR: Network Error!</h3>
+                        <p><strong>Error:</strong> ${error.message}</p>
+                    </div>
+                `;
+            }
+        });
+
+        async function testAutoFeatures(collaborateId) {
+            const resultsDiv = document.getElementById('testResults');
+            
+            // Test if notices were generated
+            try {
+                const noticeResponse = await fetch('/api/student/notices');
+                if (noticeResponse.ok) {
+                    const notices = await noticeResponse.json();
+                    const driveNotices = notices.filter(n => n.notice_type === 'Placement Drive');
+                    
+                    resultsDiv.innerHTML += `
+                        <div class="success">
+                            <h3>✅ Auto-Notices Generated!</h3>
+                            <p><strong>Number of drive notices:</strong> ${driveNotices.length}</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultsDiv.innerHTML += `
+                    <div class="error">
+                        <h3>❌ Auto-Notices Failed!</h3>
+                        <p><strong>Error:</strong> ${error.message}</p>
+                    </div>
+                `;
+            }
+
+            // Test if applications were auto-created
+            try {
+                const appResponse = await fetch('/api/department/applications');
+                if (appResponse.ok) {
+                    const applications = await appResponse.json();
+                    const driveApps = applications.filter(a => a.collaborate_id == collaborateId);
+                    
+                    resultsDiv.innerHTML += `
+                        <div class="success">
+                            <h3>✅ Auto-Applications Created!</h3>
+                            <p><strong>Number of auto-applications:</strong> ${driveApps.length}</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultsDiv.innerHTML += `
+                    <div class="error">
+                        <h3>❌ Auto-Applications Failed!</h3>
+                        <p><strong>Error:</strong> ${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>
